@@ -7,6 +7,7 @@ import {
 } from '@/app/guards'
 import { ROUTES } from '@/config/routes'
 import { LazyDesignSystemPage } from '@/features/design-system/LazyDesignSystemPage'
+import { ExploreFieldsPage } from '@/features/public/ExploreFieldsPage'
 import { LandingPage } from '@/features/public/LandingPage'
 import {
   ForbiddenPage,
@@ -38,7 +39,7 @@ export const appRouter = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: ROUTES.HOME, element: <LandingPage /> },
-      { path: ROUTES.EXPLORE, element: <FoundationRouteShell frameCode="P02" /> },
+      { path: ROUTES.EXPLORE, element: <ExploreFieldsPage /> },
       {
         path: ROUTES.EXPLORE_CATEGORY,
         element: <FoundationRouteShell frameCode="P03" />,
