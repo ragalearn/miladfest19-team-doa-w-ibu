@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PublicCategoryController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
 use App\Modules\UserProfile\Http\Controllers\EducationController;
@@ -29,6 +30,9 @@ Route::post('/auth/login', [
 ])
     ->middleware('throttle:6,1')
     ->name('auth.login');
+
+// Public Routes (no authentication required)
+Route::get('/public/categories', [PublicCategoryController::class, 'index'])->name('categories.public.index');
 
 // Authenticated Routes
 Route::middleware([
