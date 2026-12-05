@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('occupation_subcategories', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('category_id');
+            $table->string('code', 60)->unique();
+            $table->string('name');
+            $table->string('publication_status', 20)->default('draft');
+            $table->timestamps();
+
+            $table->foreign('category_id')
+                ->references('id')
+                ->on('occupation_categories')
+                ->restrictOnDelete();
+
+            $table->index('category_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('occupation_subcategories');
+    }
+};
