@@ -1,0 +1,38 @@
+:root {
+  /* Core CareerPath Brand & Neutral Tokens */
+  --cp-navy: #18324b;
+  --cp-navy-soft: #244563;
+  --cp-teal: #0f8b8d;
+  --cp-teal-strong: #0b7476;
+  --cp-teal-hover: #095f61;
+  --cp-teal-bg: #e3f3f3;
+  --cp-blue: #3d78a8;
+  --cp-blue-strong: #2e618c;
+  --cp-blue-bg: #e8f1f8;
+
+  --cp-bg: #f7f9fa;
+  --cp-surface: #ffffff;
+  --cp-surface-muted: #f1f5f8;
+  --cp-text: #22313f;
+  --cp-text-muted: #526373;
+  --cp-border: #d8e1e7;
+  --cp-border-strong: #7b8a97;
+
+  /* Semantic Status Tokens (AA verified with dark foregrounds on soft tints) */
+  --cp-success: #1e7a4f;
+  --cp-success-bg: #e6f4ec;
+  --cp-warning: #9a6200;
+  --cp-warning-bg: #fff4dc;
+  --cp-danger: #b42318;
+  --cp-danger-bg: #fde8e6;
+  --cp-neutral: #4b5d6d;
+  --cp-neutral-bg: #eef2f5;
+
+  /* Shape & Elevation */
+  --cp-radius-sm: 6px;
+  --cp-radius-md: 8px;
+  --cp-radius-lg: 12px;
+  --cp-shadow-sm: 0 1px 2px rgba(24, 50, 75, 0.05);
+  --cp-shadow-md: 0 4px 12px rgba(24, 50, 75, 0.08);
+  --cp-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0b7476;
+}
