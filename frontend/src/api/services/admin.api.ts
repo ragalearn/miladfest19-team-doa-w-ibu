@@ -10,7 +10,11 @@ import type {
 import type { OpaqueId, PaginationMeta } from '@/types/api'
 import type { AccountStatus } from '@/types/auth'
 import type { OccupationDetailDto, OccupationSummaryDto } from '@/types/occupation'
-import type { AdminRoadmapDto } from '@/types/roadmap'
+import type {
+  AdminRoadmapDto,
+  AdminRoadmapFormPayload,
+  AdminRoadmapListQuery,
+} from '@/types/roadmap'
 import type { SkillDto } from '@/types/skill'
 import type { CategoryDto } from '@/types/taxonomy'
 
@@ -76,10 +80,27 @@ export const adminApi = {
     })
   },
 
-  getRoadmaps(params?: { page?: number }, signal?: AbortSignal) {
+  getRoadmaps(params?: AdminRoadmapListQuery, signal?: AbortSignal) {
     return apiClient.get<AdminRoadmapDto[], PaginationMeta>(
       API_ENDPOINTS.ADMIN.ROADMAPS,
       { params: { per_page: 20, ...params }, signal },
+    )
+  },
+
+  getRoadmapDetail(id: OpaqueId, signal?: AbortSignal) {
+    return apiClient.get<AdminRoadmapDto>(API_ENDPOINTS.ADMIN.ROADMAP_BY_ID(id), {
+      signal,
+    })
+  },
+
+  createRoadmap(payload: AdminRoadmapFormPayload) {
+    return apiClient.post<AdminRoadmapDto>(API_ENDPOINTS.ADMIN.ROADMAPS, payload)
+  },
+
+  updateRoadmap(id: OpaqueId, payload: Partial<AdminRoadmapFormPayload>) {
+    return apiClient.put<AdminRoadmapDto>(
+      API_ENDPOINTS.ADMIN.ROADMAP_BY_ID(id),
+      payload,
     )
   },
 

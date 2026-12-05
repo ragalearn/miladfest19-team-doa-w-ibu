@@ -6,6 +6,7 @@ import {
   RequireRole,
 } from '@/app/guards'
 import { ROUTES } from '@/config/routes'
+import { AdminRoadmapsPage } from '@/features/admin/AdminRoadmapsPage'
 import { LazyDesignSystemPage } from '@/features/design-system/LazyDesignSystemPage'
 import { ExploreFieldsPage } from '@/features/public/ExploreFieldsPage'
 import { LandingPage } from '@/features/public/LandingPage'
@@ -216,7 +217,7 @@ export const appRouter = createBrowserRouter([
               },
               {
                 path: ROUTES.ADMIN_ROADMAPS,
-                element: <FoundationRouteShell frameCode="A10" />,
+                element: <AdminRoadmapsPage />,
               },
               {
                 path: ROUTES.ADMIN_ROADMAP_NEW,
