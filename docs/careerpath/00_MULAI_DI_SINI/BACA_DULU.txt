@@ -1,0 +1,29 @@
+CAREERPATH — PAKET DOKUMENTASI TIM
+
+Cukup unduh dan simpan SATU file ZIP ini. Semua bahan penting sudah dikelompokkan ke folder.
+
+URUTAN MEMAKAI:
+1. Buka folder 00_MULAI_DI_SINI.
+   - Baca README_MULAI_DI_SINI.md.
+   - Baca PEMBAGIAN_TUGAS_FINAL.docx untuk mengetahui pemilik setiap pekerjaan.
+   - Periksa VALIDASI_DAN_OPEN_DECISIONS.md untuk keputusan yang masih terbuka.
+2. Semua anggota membaca DOC-00 sampai DOC-05 dalam folder 01_DOKUMEN_UTAMA.
+   - DOC-00 .docx untuk dibaca.
+   - DOC-00 .md untuk ditempel sebagai Global Master Prompt ke AI coding assistant.
+   - DOC-01 menjelaskan kebutuhan produk; DOC-02 desain; DOC-03 arsitektur; DOC-04 API; DOC-05 workflow.
+3. Setiap anggota menggunakan HANYA Role Prompt miliknya di folder 02_PROMPT_ANGGOTA.
+   - Anggota 1: FE-01
+   - Anggota 2: FE-02
+   - Anggota 3: BE-01
+   - Anggota 4: BE-02
+4. Gunakan MASTER_PROMPT_UI_CareerPath.md sebagai referensi desain.
+5. Prompt_Fase_8B di folder 04 hanya referensi tambahan untuk kedalaman instruksi task. Bukan sumber aturan utama dan bukan instruksi untuk melanjutkan kode lama.
+
+ATURAN PENTING:
+- DOC-00 sampai DOC-06 masih berstatus DRAFT — PROJECT LEAD REVIEW sampai Project Lead menyetujui secara formal.
+- API-OD-01 sampai API-OD-12 tidak otomatis dianggap selesai; cek statusnya pada dokumen validasi.
+- Jangan membuat/mengubah kode produk sebelum countdown resmi hackathon dimulai.
+- Jangan memakai ulang repository, kode, migration, database, prototype, atau integrasi lama tanpa izin tertulis panitia.
+- Sumber utama proyek adalah DOC-00 sampai DOC-06. Prompt Fase 8B hanya referensi pendukung.
+
+Paket ini disusun agar tim memakai satu acuan dan pembagian kerja yang konsisten.
