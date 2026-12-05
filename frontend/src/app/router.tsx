@@ -7,10 +7,10 @@ import {
 } from '@/app/guards'
 import { ROUTES } from '@/config/routes'
 import { LazyDesignSystemPage } from '@/features/design-system/LazyDesignSystemPage'
+import { LandingPage } from '@/features/public/LandingPage'
 import {
   ForbiddenPage,
   FoundationRouteShell,
-  LandingFoundationPage,
   NotFoundPage,
 } from '@/features/shared/FoundationPages'
 import {
@@ -37,7 +37,7 @@ export const appRouter = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { path: ROUTES.HOME, element: <LandingFoundationPage /> },
+      { path: ROUTES.HOME, element: <LandingPage /> },
       { path: ROUTES.EXPLORE, element: <FoundationRouteShell frameCode="P02" /> },
       {
         path: ROUTES.EXPLORE_CATEGORY,

@@ -192,19 +192,36 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="space-y-1">
-            <p className="font-semibold text-navy">CareerPath</p>
+            <Link
+              to={ROUTES.HOME}
+              className="inline-block rounded-sm font-semibold text-navy hover:text-teal-strong hover:underline"
+            >
+              CareerPath
+            </Link>
             <p>
               CareerPath bukan portal lowongan kerja. Informasi di sini adalah
               panduan eksplorasi dan pengembangan karier.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <nav
+            aria-label="Navigasi footer"
+            className="flex flex-wrap items-center gap-4"
+          >
             <Link to={ROUTES.EXPLORE} className="hover:text-teal-strong hover:underline">
               Jelajahi Karier
             </Link>
             <Link to={ROUTES.PROFESSIONS} className="hover:text-teal-strong hover:underline">
               Daftar Profesi
             </Link>
+            {isAuthenticated && user ? (
+              <Link to={accountTarget} className="hover:text-teal-strong hover:underline">
+                {user.role === 'admin' ? 'Panel Admin' : 'Ruang Belajar'}
+              </Link>
+            ) : (
+              <Link to={ROUTES.LOGIN} className="hover:text-teal-strong hover:underline">
+                Masuk
+              </Link>
+            )}
             {ENV.ENABLE_DESIGN_BOARD && (
               <Link
                 to={ROUTES.DESIGN_BOARD}
@@ -213,7 +230,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
                 /_design
               </Link>
             )}
-          </div>
+          </nav>
         </div>
       </footer>
     </div>
