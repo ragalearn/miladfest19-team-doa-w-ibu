@@ -8,6 +8,7 @@ use App\Models\UserExperience;
 use App\Models\UserProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class UserProfileDatabaseTest extends TestCase
@@ -317,5 +318,265 @@ class UserProfileDatabaseTest extends TestCase
         $this->assertFalse(Schema::hasColumn('user_profiles', 'display_name'));
         $this->assertFalse(Schema::hasColumn('user_educations', 'education_program_id'));
         $this->assertFalse(Schema::hasColumn('user_experiences', 'organization'));
+    }
+
+    /**
+     * Foreign Key: invalid user_id ditolak oleh database pada user_profiles.
+     */
+    public function test_foreign_key_invalid_user_rejected_profiles(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_profiles')->insert([
+            'user_id' => 999999,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Foreign Key: invalid user_id ditolak oleh database pada user_educations.
+     */
+    public function test_foreign_key_invalid_user_rejected_educations(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_educations')->insert([
+            'user_id' => 999999,
+            'education_level' => 'S1',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Foreign Key: invalid user_id ditolak oleh database pada user_experiences.
+     */
+    public function test_foreign_key_invalid_user_rejected_experiences(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_experiences')->insert([
+            'user_id' => 999999,
+            'experience_type' => 'work',
+            'title' => 'Test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Cascade Delete: penghapusan user secara fisik menghasilkan cascade delete user_profiles.
+     */
+    public function test_cascade_delete_user_profile(): void
+    {
+        $user = User::factory()->create();
+        $user->profile()->create(['education_status' => 'S1']);
+
+        $this->assertDatabaseCount('user_profiles', 1);
+
+        DB::table('users')->where('id', $user->id)->delete();
+
+        $this->assertDatabaseCount('user_profiles', 0);
+    }
+
+    /**
+     * Cascade Delete: penghapusan user secara fisik menghasilkan cascade delete user_educations.
+     */
+    public function test_cascade_delete_user_educations(): void
+    {
+        $user = User::factory()->create();
+        $user->educations()->create(['education_level' => 'S1']);
+        $user->educations()->create(['education_level' => 'S2']);
+
+        $this->assertDatabaseCount('user_educations', 2);
+
+        DB::table('users')->where('id', $user->id)->delete();
+
+        $this->assertDatabaseCount('user_educations', 0);
+    }
+
+    /**
+     * Cascade Delete: penghapusan user secara fisik menghasilkan cascade delete user_experiences.
+     */
+    public function test_cascade_delete_user_experiences(): void
+    {
+        $user = User::factory()->create();
+        $user->experiences()->create([
+            'experience_type' => 'work',
+            'title' => 'Software Engineer',
+        ]);
+        $user->experiences()->create([
+            'experience_type' => 'internship',
+            'title' => 'Junior Developer',
+        ]);
+
+        $this->assertDatabaseCount('user_experiences', 2);
+
+        DB::table('users')->where('id', $user->id)->delete();
+
+        $this->assertDatabaseCount('user_experiences', 0);
+    }
+
+    /**
+     * NOT NULL: user_profiles.user_id menolak NULL.
+     */
+    public function test_not_null_rejects_user_profiles_user_id(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_profiles')->insert([
+            'user_id' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * NOT NULL: user_educations.user_id menolak NULL.
+     */
+    public function test_not_null_rejects_user_educations_user_id(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_educations')->insert([
+            'user_id' => null,
+            'education_level' => 'S1',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * NOT NULL: user_educations.education_level menolak NULL.
+     */
+    public function test_not_null_rejects_user_educations_education_level(): void
+    {
+        $user = User::factory()->create();
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_educations')->insert([
+            'user_id' => $user->id,
+            'education_level' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * NOT NULL: user_experiences.user_id menolak NULL.
+     */
+    public function test_not_null_rejects_user_experiences_user_id(): void
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_experiences')->insert([
+            'user_id' => null,
+            'experience_type' => 'work',
+            'title' => 'Test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * NOT NULL: user_experiences.experience_type menolak NULL.
+     */
+    public function test_not_null_rejects_user_experiences_experience_type(): void
+    {
+        $user = User::factory()->create();
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_experiences')->insert([
+            'user_id' => $user->id,
+            'experience_type' => null,
+            'title' => 'Test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * NOT NULL: user_experiences.title menolak NULL.
+     */
+    public function test_not_null_rejects_user_experiences_title(): void
+    {
+        $user = User::factory()->create();
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('user_experiences')->insert([
+            'user_id' => $user->id,
+            'experience_type' => 'work',
+            'title' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Nullable: user_profiles menerima kolom nullable sebagai NULL.
+     */
+    public function test_nullable_accepts_null_user_profiles(): void
+    {
+        $user = User::factory()->create();
+
+        $profile = DB::table('user_profiles')->insertGetId([
+            'user_id' => $user->id,
+            'education_status' => null,
+            'field_of_study' => null,
+            'age_range' => null,
+            'location' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->assertNotNull($profile);
+        $this->assertDatabaseHas('user_profiles', ['id' => $profile, 'user_id' => $user->id]);
+    }
+
+    /**
+     * Nullable: user_educations menerima kolom nullable sebagai NULL.
+     */
+    public function test_nullable_accepts_null_user_educations(): void
+    {
+        $user = User::factory()->create();
+
+        $edu = DB::table('user_educations')->insertGetId([
+            'user_id' => $user->id,
+            'education_level' => 'S1',
+            'program_name' => null,
+            'institution' => null,
+            'qualification' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->assertNotNull($edu);
+        $this->assertDatabaseHas('user_educations', ['id' => $edu, 'user_id' => $user->id]);
+    }
+
+    /**
+     * Nullable: user_experiences menerima kolom nullable sebagai NULL.
+     */
+    public function test_nullable_accepts_null_user_experiences(): void
+    {
+        $user = User::factory()->create();
+
+        $exp = DB::table('user_experiences')->insertGetId([
+            'user_id' => $user->id,
+            'experience_type' => 'work',
+            'title' => 'Test',
+            'description' => null,
+            'started_at' => null,
+            'ended_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->assertNotNull($exp);
+        $this->assertDatabaseHas('user_experiences', ['id' => $exp, 'user_id' => $user->id]);
     }
 }
