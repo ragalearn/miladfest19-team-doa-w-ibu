@@ -19,3 +19,5 @@ Route::get('/health', function () {
         'CareerPath API berjalan.'
     );
 })->name('api.health');
+
+require __DIR__.'/be02_api.php';
