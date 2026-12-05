@@ -731,10 +731,10 @@
                     "experiences"
                   ]
                 },
-                "description": "Wajib: type (job|internship|project|practice|organization) dan title. ended_at harus >= started_at.",
+                "description": "Wajib: experience_type (job|internship|project|practice|organization) dan title. ended_at harus >= started_at.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"type\": \"project\",\n  \"title\": \"Proyek API CareerPath\",\n  \"description\": \"Membangun REST API Laravel\",\n  \"started_at\": \"2026-09-01\",\n  \"ended_at\": \"2026-11-30\"\n}",
+                  "raw": "{\n  \"experience_type\": \"project\",\n  \"title\": \"Proyek API CareerPath\",\n  \"description\": \"Membangun REST API Laravel\",\n  \"started_at\": \"2026-09-01\",\n  \"ended_at\": \"2026-11-30\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -787,7 +787,7 @@
                 "description": "Hanya bisa mengubah data milik sendiri; milik user lain -> 404.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"type\": \"internship\",\n  \"title\": \"Magang Backend\",\n  \"description\": \"Magang 3 bulan\",\n  \"started_at\": \"2026-06-01\",\n  \"ended_at\": \"2026-08-31\"\n}",
+                  "raw": "{\n  \"experience_type\": \"internship\",\n  \"title\": \"Magang Backend\",\n  \"description\": \"Magang 3 bulan\",\n  \"started_at\": \"2026-06-01\",\n  \"ended_at\": \"2026-08-31\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"

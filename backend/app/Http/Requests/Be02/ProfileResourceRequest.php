@@ -17,7 +17,7 @@ class ProfileResourceRequest extends Be02FormRequest
                 'qualification' => 'nullable|string|max:150',
             ],
             'experiences' => [
-                'type' => ['required', Rule::in(['job', 'internship', 'project', 'practice', 'organization'])],
+                'experience_type' => ['required', Rule::in(['job', 'internship', 'project', 'practice', 'organization'])],
                 'title' => 'required|string|max:200',
                 'description' => 'nullable|string|max:3000',
                 'started_at' => 'nullable|date',

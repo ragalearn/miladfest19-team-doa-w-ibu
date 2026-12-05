@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class UserExperience extends Model
 {
     protected $table = 'user_experiences';
-    protected $fillable = ['user_id','type','title','description','started_at','ended_at'];
+    protected $fillable = ['user_id','experience_type','title','description','started_at','ended_at'];
 
     protected function casts(): array
     {

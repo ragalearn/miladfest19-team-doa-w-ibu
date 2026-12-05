@@ -44,7 +44,7 @@ return new class extends Migration
         Schema::create('user_experiences', function (Blueprint $t) {
             $t->id();
             $t->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $t->string('type', 30);
+            $t->string('experience_type', 30);
             $t->string('title');
             $t->text('description')->nullable();
             $t->date('started_at')->nullable();

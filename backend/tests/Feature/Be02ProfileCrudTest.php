@@ -28,8 +28,8 @@ class Be02ProfileCrudTest extends TestCase
                 UserEducation::class, 'education_level',
             ],
             'experiences' => [
-                ['type' => 'project', 'title' => 'Proyek API', 'description' => 'Laravel', 'started_at' => '2026-01-01', 'ended_at' => '2026-03-01'],
-                ['type' => 'internship', 'title' => 'Magang Backend', 'description' => 'Tiga bulan', 'started_at' => '2026-04-01', 'ended_at' => '2026-07-01'],
+                ['experience_type' => 'project', 'title' => 'Proyek API', 'description' => 'Laravel', 'started_at' => '2026-01-01', 'ended_at' => '2026-03-01'],
+                ['experience_type' => 'internship', 'title' => 'Magang Backend', 'description' => 'Tiga bulan', 'started_at' => '2026-04-01', 'ended_at' => '2026-07-01'],
                 UserExperience::class, 'title',
             ],
             'interests' => [
@@ -130,13 +130,13 @@ class Be02ProfileCrudTest extends TestCase
 
         // experiences: type & title wajib, type dibatasi, ended_at >= started_at
         $this->postJson('/api/me/experiences', ['title' => 'Tanpa type'])->assertStatus(422);
-        $this->postJson('/api/me/experiences', ['type' => 'hobi', 'title' => 'Type tidak valid'])->assertStatus(422);
-        $this->postJson('/api/me/experiences', ['type' => 'job'])->assertStatus(422);
+        $this->postJson('/api/me/experiences', ['experience_type' => 'hobi', 'title' => 'Type tidak valid'])->assertStatus(422);
+        $this->postJson('/api/me/experiences', ['experience_type' => 'job'])->assertStatus(422);
         $this->postJson('/api/me/experiences', [
-            'type' => 'job', 'title' => 'Tanggal terbalik', 'started_at' => '2026-05-01', 'ended_at' => '2026-01-01',
+            'experience_type' => 'job', 'title' => 'Tanggal terbalik', 'started_at' => '2026-05-01', 'ended_at' => '2026-01-01',
         ])->assertStatus(422);
         foreach (['job', 'internship', 'project', 'practice', 'organization'] as $type) {
-            $this->postJson('/api/me/experiences', ['type' => $type, 'title' => "Tipe {$type}"])->assertCreated();
+            $this->postJson('/api/me/experiences', ['experience_type' => $type, 'title' => "Tipe {$type}"])->assertCreated();
         }
 
         // interests: occupation_id harus ada
@@ -162,7 +162,7 @@ class Be02ProfileCrudTest extends TestCase
     public function test_unknown_resource_and_guest_are_rejected(): void
     {
         $this->getJson('/api/me/educations')->assertUnauthorized();
-        $this->postJson('/api/me/experiences', ['type' => 'job', 'title' => 'x'])->assertUnauthorized();
+        $this->postJson('/api/me/experiences', ['experience_type' => 'job', 'title' => 'x'])->assertUnauthorized();
         $this->putJson('/api/me/work-preferences', ['preferences' => ['remote']])->assertUnauthorized();
 
         $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/me/hobbies')->assertNotFound();
