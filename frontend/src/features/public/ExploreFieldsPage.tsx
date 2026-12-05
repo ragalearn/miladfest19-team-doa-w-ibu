@@ -154,7 +154,7 @@ export function ExploreFieldsPage() {
               id="p02-heading"
               className="text-2xl font-bold leading-tight text-navy sm:text-[32px]"
             >
-              Jelajahi Bidang Karier
+              Jelajahi Karier
             </h1>
             <p className="text-sm leading-relaxed text-text-muted sm:text-base">
               Pilih bidang pekerjaan yang ingin kamu kenali lebih dekat untuk
@@ -180,9 +180,9 @@ export function ExploreFieldsPage() {
               }
             }}
             onSubmit={handleSearchSubmit}
-            label="Cari bidang pekerjaan"
+            label="Cari bidang atau profesi"
             placeholder="Cari nama atau kata kunci bidang, misalnya Teknologi atau Kesehatan..."
-            buttonLabel="Cari Bidang"
+            buttonLabel="Cari"
           />
         </div>
       </motion.section>

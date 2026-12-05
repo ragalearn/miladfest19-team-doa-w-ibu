@@ -62,6 +62,9 @@ describe('P02 Explore Career Fields', () => {
     renderP02()
 
     expect(
+      screen.getByRole('heading', { level: 1, name: 'Jelajahi Karier' }),
+    ).toBeInTheDocument()
+    expect(
       screen.getByText('Memuat daftar bidang pekerjaan...'),
     ).toBeInTheDocument()
 
@@ -107,9 +110,9 @@ describe('P02 Explore Career Fields', () => {
     renderP02()
     await screen.findByText('Teknologi dan Digital')
 
-    const input = screen.getByLabelText('Cari bidang pekerjaan')
+    const input = screen.getByLabelText('Cari bidang atau profesi')
     await user.type(input, 'kelautan')
-    await user.click(screen.getByRole('button', { name: 'Cari Bidang' }))
+    await user.click(screen.getByRole('button', { name: 'Cari' }))
 
     await waitFor(() => {
       expect(spy).toHaveBeenLastCalledWith('kelautan', expect.any(AbortSignal))
