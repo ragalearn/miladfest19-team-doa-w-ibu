@@ -2,6 +2,7 @@
 
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\UserProfile\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // API Health Check
@@ -43,5 +44,15 @@ Route::middleware([
         AuthController::class,
         'me',
     ])->name('auth.me');
+
+    // Profile routes
+    Route::get('/me/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/me/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Experience routes
+    Route::get('/me/experiences', [ProfileController::class, 'indexExperiences'])->name('experiences.index');
+    Route::post('/me/experiences', [ProfileController::class, 'storeExperience'])->name('experiences.store');
+    Route::put('/me/experiences/{experienceId}', [ProfileController::class, 'updateExperience'])->name('experiences.update');
+    Route::delete('/me/experiences/{experienceId}', [ProfileController::class, 'destroyExperience'])->name('experiences.destroy');
 
 });
