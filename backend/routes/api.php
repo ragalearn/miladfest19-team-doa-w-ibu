@@ -15,7 +15,7 @@ Route::get('/health', function () {
     );
 })->name('api.health');
 
-// Authentication - Guest
+// Guest Routes
 Route::post('/auth/register', [
     AuthController::class,
     'register',
@@ -28,8 +28,11 @@ Route::post('/auth/login', [
     ->middleware('throttle:6,1')
     ->name('auth.login');
 
-// Authentication - Protected
-Route::middleware('auth:sanctum')->group(function () {
+// Authenticated Routes
+Route::middleware([
+    'auth:sanctum',
+    'role:user,admin',
+])->group(function () {
 
     Route::post('/auth/logout', [
         AuthController::class,
