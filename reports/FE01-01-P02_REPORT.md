@@ -53,14 +53,23 @@ Implemented **only P02 Explore Career Fields** (`/jelajahi`):
 
 ### Browser Verification (`http://localhost:5174/jelajahi`)
 
+#### Pass 1 — Frontend Layout & Offline Error Handling
 - **Viewports Verified:** Desktop (`1440x900`), Tablet (`768x900`), Mobile (`390x844`) — zero horizontal overflow on all three.
-- **API & UI States:** With Laravel backend (`http://127.0.0.1:8000`) currently offline and `/api/public/categories` not yet implemented on the backend branch, P02 showed 6 skeleton cards while loading and settled cleanly into `ErrorState` (`Daftar bidang pekerjaan belum dapat dimuat` + `Coba Lagi` + `Lihat Daftar Profesi`) without any hardcoded fallback data or uncaught JS console errors.
+- **API & UI States:** With Laravel backend (`http://127.0.0.1:8000`) offline, P02 showed 6 skeleton cards while loading and settled cleanly into `ErrorState` (`Daftar bidang pekerjaan belum dapat dimuat` + `Coba Lagi` + `Lihat Daftar Profesi`) without any hardcoded fallback data or uncaught JS console errors.
 - **Search & Navigation:** Submitting `teknologi` updated the URL to `?search=teknologi` and heading to `Hasil pencarian bidang untuk "teknologi"`; clearing restored `/jelajahi` and `Daftar Bidang Pekerjaan`; clicking `Buka Daftar Profesi` / `Lihat Daftar Profesi` navigated to `/profesi`.
 - **Keyboard Focus:** `Tab` navigation visibly highlighted search input and action buttons with the `#0B7476` focus ring.
-- **Host-Verified Screenshot:** [final_step_18.png](file:///C:/Users/nbnrc/.gemini/antigravity/brain/bcf7fd71-9454-48bb-b7ac-5c5d2a47e6c1/browser_evidence/21291eaa-356f-4023-931f-5ba6f0118db8/final_step_18.png) (`390x844` mobile layout).
+- **Host-Verified Screenshot (Pass 1 Mobile `390x844`):** [final_step_18.png](file:///C:/Users/nbnrc/.gemini/antigravity/brain/bcf7fd71-9454-48bb-b7ac-5c5d2a47e6c1/browser_evidence/21291eaa-356f-4023-931f-5ba6f0118db8/final_step_18.png).
+
+#### Pass 2 — Live Backend Integration Attempt (`GET /api/public/categories`)
+- **Result:** **BLOCKED — Backend Unreachable**
+- **Observed Behavior:** Opening `http://localhost:5174/jelajahi` (`1440x900`) rendered the loading skeleton and issued `GET http://127.0.0.1:8000/api/public/categories`, which failed with `net::ERR_CONNECTION_REFUSED`. Direct navigation to `http://127.0.0.1:8000/api/public/categories` also failed with `net::ERR_CONNECTION_REFUSED`.
+- **Root Gap Identified:** No local Laravel API server is currently listening on `http://127.0.0.1:8000`, and `origin/feature/be01-career-domain:backend/routes/api.php` inspected earlier only exposes `/api/health`, `/api/auth/*`, and `/api/me` (not `/api/public/categories` yet).
+- **UI Handling Verified:** Transitioned cleanly from loading skeleton to `ErrorState` without hardcoded data (`Coba Lagi` button re-attempted request cleanly).
+- **Host-Verified Screenshot (Pass 2 Desktop `1440x900`):** [final_step_8.png](file:///C:/Users/nbnrc/.gemini/antigravity/brain/bcf7fd71-9454-48bb-b7ac-5c5d2a47e6c1/browser_evidence/61f7d565-7b30-49e4-875b-6e9c3774feb4/final_step_8.png).
 
 ---
 
-## 5. Known Issues / Dependencies
+## 5. Known Issues / Blockers
 
-- Populated live categories in the browser depend on backend implementation and running of `GET /api/public/categories` (`BE01-01`). Populated state, search-empty state, and `500` error + retry flow were verified via Vitest API mocks in [explore-fields.test.tsx](file:///d:/Projects/careerpath-frontend/frontend/src/test/explore-fields.test.tsx).
+- **BLOCKER for Live Integration Sign-Off:** Live `200 OK` success-state browser verification against actual backend `GET /api/public/categories` could **not** be completed because `http://127.0.0.1:8000` is currently unreachable (`net::ERR_CONNECTION_REFUSED`) and `GET /api/public/categories` (`BE01-01`) has not been merged/started locally.
+- Populated category rendering, `?search=teknologi` filtering, and `500` error retry logic remain verified via Vitest API mocks in [explore-fields.test.tsx](file:///d:/Projects/careerpath-frontend/frontend/src/test/explore-fields.test.tsx), and live verification should be re-run once BE-01 starts `http://127.0.0.1:8000` with `GET /api/public/categories` active.
