@@ -27,4 +27,19 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function profile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(UserProfile::class);
+    }
+
+    public function educations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserEducation::class);
+    }
+
+    public function experiences(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserExperience::class);
+    }
 }
