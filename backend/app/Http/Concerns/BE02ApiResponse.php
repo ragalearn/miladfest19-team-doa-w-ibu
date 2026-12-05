@@ -6,7 +6,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Envelope sementara BE-02 (G1 §4) + request_id + helper pagination.
+ * Envelope BE-02, disamakan dengan baseline BE-01:
+ * success = data, message, meta, request_id; error = data(null), message, errors, request_id (tanpa field success).
  * Jika BE-01 menetapkan envelope/pagination pusat, cukup ubah isi trait ini; controller tidak perlu diubah.
  * request_id diambil dari attribute 'request_id' (bila middleware BE-01 mengisinya) atau header X-Request-Id.
  */
@@ -23,11 +24,9 @@ trait BE02ApiResponse
     protected function ok($data = null, string $message = 'Request berhasil', $meta = null, int $status = 200): JsonResponse
     {
         return response()->json([
-            'success' => true,
-            'message' => $message,
             'data' => $data,
+            'message' => $message,
             'meta' => $meta,
-            'errors' => null,
             'request_id' => $this->requestId(),
         ], $status);
     }
@@ -40,10 +39,8 @@ trait BE02ApiResponse
     protected function fail(string $message, int $status = 422, $errors = null): JsonResponse
     {
         return response()->json([
-            'success' => false,
-            'message' => $message,
             'data' => null,
-            'meta' => null,
+            'message' => $message,
             'errors' => $errors,
             'request_id' => $this->requestId(),
         ], $status);

@@ -210,7 +210,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -261,7 +261,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -299,7 +299,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "pm.test('Punya ready_for_matching', () => pm.expect(pm.response.json().data).to.have.property('ready_for_matching'));"
                 ]
@@ -351,7 +351,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -390,7 +390,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -441,7 +441,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -501,7 +501,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -552,7 +552,7 @@
                       "pm.test('Status 201', () => pm.response.to.have.status(201));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});",
                       "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('educations_id', v); } catch (e) {}"
                     ]
@@ -605,7 +605,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -644,7 +644,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -700,7 +700,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -751,7 +751,7 @@
                       "pm.test('Status 201', () => pm.response.to.have.status(201));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});",
                       "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('experiences_id', v); } catch (e) {}"
                     ]
@@ -804,7 +804,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -843,7 +843,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -899,7 +899,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -950,7 +950,7 @@
                       "pm.test('Status 201', () => pm.response.to.have.status(201));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});",
                       "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('interests_id', v); } catch (e) {}"
                     ]
@@ -1003,7 +1003,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -1042,7 +1042,7 @@
                       "pm.test('Status 200', () => pm.response.to.have.status(200));",
                       "pm.test('Envelope valid', () => {",
                       "  const j = pm.response.json();",
-                      "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                       "});"
                     ]
                   }
@@ -1100,7 +1100,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('exploration_id', v); } catch (e) {}",
                   "try { const v = pm.response.json().data.results[0].occupation_id; if (v !== undefined && v !== null) pm.collectionVariables.set('occupation_id', v); } catch (e) {}"
@@ -1140,7 +1140,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1184,7 +1184,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('run_id', v); } catch (e) {}",
                   "try { const v = pm.response.json().data.results[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('matching_result_id', v); } catch (e) {}",
@@ -1237,7 +1237,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1276,7 +1276,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1332,7 +1332,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('gap_id', v); } catch (e) {}"
                 ]
@@ -1371,7 +1371,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1414,7 +1414,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1469,7 +1469,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1519,7 +1519,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1557,7 +1557,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1606,7 +1606,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('roadmap_id', v); } catch (e) {}"
                 ]
@@ -1645,7 +1645,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.stages[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('stage_id', v); } catch (e) {}"
                 ]
@@ -1697,7 +1697,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('user_roadmap_id', v); } catch (e) {}"
                 ]
@@ -1748,7 +1748,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1787,7 +1787,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1841,7 +1841,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1897,7 +1897,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1948,7 +1948,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('conversation_id', v); } catch (e) {}"
                 ]
@@ -1988,7 +1988,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2041,7 +2041,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "pm.test('ai_active false', () => pm.expect(pm.response.json().data.ai_active).to.eql(false));"
                 ]
@@ -2098,7 +2098,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2149,7 +2149,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_guide_id', v); } catch (e) {}"
                 ]
@@ -2202,7 +2202,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2241,7 +2241,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2291,7 +2291,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2342,7 +2342,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_resource_id', v); } catch (e) {}"
                 ]
@@ -2395,7 +2395,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2434,7 +2434,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2484,7 +2484,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2535,7 +2535,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_roadmap_id', v); } catch (e) {}"
                 ]
@@ -2589,7 +2589,7 @@
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_stage_id', v); } catch (e) {}"
                 ]
@@ -2644,7 +2644,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2696,7 +2696,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2737,7 +2737,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }
@@ -2776,7 +2776,7 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "pm.test('Envelope valid', () => {",
                   "  const j = pm.response.json();",
-                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});"
                 ]
               }

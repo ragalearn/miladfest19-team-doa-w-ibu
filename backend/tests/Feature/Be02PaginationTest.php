@@ -106,7 +106,9 @@ class Be02PaginationTest extends TestCase
         // jadi test tidak boleh mengharapkan nilai header diteruskan apa adanya.
         $res = $this->actingAs($u, 'sanctum')->getJson('/api/me/profile', ['X-Request-Id' => 'req-123'])
             ->assertOk()
-            ->assertJsonStructure(['success', 'message', 'data', 'meta', 'errors', 'request_id']);
+            ->assertJsonStructure(['data', 'message', 'meta', 'request_id'])
+            ->assertJsonMissingPath('success')
+            ->assertJsonMissingPath('errors');
 
         $id = $res->json('request_id');
         $this->assertIsString($id);

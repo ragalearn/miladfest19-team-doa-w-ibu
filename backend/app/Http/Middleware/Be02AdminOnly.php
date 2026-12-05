@@ -33,7 +33,7 @@ class Be02AdminOnly
         $id = $request->attributes->get('request_id') ?? $request->header('X-Request-Id');
 
         return response()->json([
-            'success' => false, 'message' => $message, 'data' => null, 'meta' => null,
+            'data' => null, 'message' => $message,
             'errors' => null, 'request_id' => $id !== null ? (string) $id : null,
         ], $status);
     }

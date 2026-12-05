@@ -14,3 +14,8 @@ Format envelope, pagination (20/100), status publikasi (draft/published/archived
 Belum dijalankan di mesin pembuat (tanpa PHP).
 ## Perbaikan v7.1
 - Be02PaginationTest: test request_id diganti `test_envelope_contains_request_id_key`. Middleware BE-01 sudah mengisi attribute request_id (format req_...), yang diprioritaskan trait atas header klien. Test kini memeriksa struktur + request_id string tidak kosong (dan sama dengan header respons bila ada). Tidak ada perubahan kode aplikasi.
+## Perbaikan v7.2 (konfirmasi BE-01)
+- Envelope disamakan dengan baseline BE-01: sukses = data, message, meta, request_id; error = data (null), message, errors, request_id. Field `success` dihapus; `errors` hanya di response error, `meta` hanya di response sukses.
+- Diubah: app/Http/Concerns/BE02ApiResponse.php, app/Http/Middleware/Be02AdminOnly.php (envelope 403/404).
+- Test disesuaikan (Be02AdminApiTest, Be02PaginationTest) dan skrip Postman (cek key envelope baru).
+- Pagination tidak berubah (disetujui BE-01). API Admin tetap MATI; scope BE-02 dikonfirmasi: guides, learning resources, template roadmap + tahap. Tidak ada Gate/permission baru dari BE-02.

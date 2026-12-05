@@ -62,7 +62,8 @@ class Be02AdminApiTest extends TestCase
 
         $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/admin/roadmaps')
             ->assertForbidden()
-            ->assertJsonPath('success', false);
+            ->assertJsonPath('data', null)
+            ->assertJsonMissingPath('success');
     }
 
     public function test_denied_by_default_when_ability_is_not_defined(): void
