@@ -293,6 +293,91 @@ class ProfileApiTest extends TestCase
     }
 
     /**
+     * GET profil menyertakan educations milik user.
+     */
+    public function test_get_profile_includes_educations(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $user->educations()->create([
+            'education_level' => 'S1',
+            'program_name' => 'Teknik Informatika',
+            'institution' => 'Universitas A',
+            'qualification' => 'Sarjana',
+        ]);
+
+        $response = $this->getJson('/api/me/profile');
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data.educations')
+            ->assertJsonPath('data.educations.0.education_level', 'S1')
+            ->assertJsonPath('data.educations.0.program_name', 'Teknik Informatika')
+            ->assertJsonPath('data.educations.0.institution', 'Universitas A')
+            ->assertJsonPath('data.educations.0.qualification', 'Sarjana');
+    }
+
+    /**
+     * Profil tanpa education menghasilkan educations: [].
+     */
+    public function test_get_profile_without_educations_returns_empty_array(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/me/profile');
+
+        $response->assertOk()
+            ->assertJsonCount(0, 'data.educations');
+    }
+
+    /**
+     * GET profil hanya mengembalikan educations milik sendiri.
+     */
+    public function test_get_profile_only_own_educations(): void
+    {
+        $userA = User::factory()->create();
+        $userB = User::factory()->create();
+
+        $userB->educations()->create([
+            'education_level' => 'S1',
+            'program_name' => "User B's program",
+        ]);
+
+        Sanctum::actingAs($userA);
+
+        $response = $this->getJson('/api/me/profile');
+
+        $response->assertOk()
+            ->assertJsonCount(0, 'data.educations');
+    }
+
+    /**
+     * Field PROFILE-09 lainnya tetap tersedia dan tidak berubah.
+     */
+    public function test_profile_aggregate_preserves_profile_09_fields(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $user->profile()->create([
+            'education_status' => 'S1',
+            'field_of_study' => 'Teknik',
+            'age_range' => '21-25',
+            'location' => 'Jakarta',
+        ]);
+
+        $response = $this->getJson('/api/me/profile');
+
+        $response->assertOk()
+            ->assertJsonPath('data.display_name', $user->name)
+            ->assertJsonPath('data.education_status', 'S1')
+            ->assertJsonPath('data.field_of_study', 'Teknik')
+            ->assertJsonPath('data.age_range', '21-25')
+            ->assertJsonPath('data.location', 'Jakarta');
+    }
+
+    /**
      * PUT dengan user_id ditolak karena field tidak diketahui.
      */
     public function test_put_rejects_unknown_user_id_field(): void

@@ -38,6 +38,15 @@ class ProfileController extends Controller
                     'updated_at' => $experience->updated_at,
                 ];
             })->values()->all(),
+            'educations' => $user->educations->map(function ($education) {
+                return [
+                    'id' => $education->id,
+                    'education_level' => $education->education_level,
+                    'program_name' => $education->program_name,
+                    'institution' => $education->institution,
+                    'qualification' => $education->qualification,
+                ];
+            })->values()->all(),
         ];
 
         return ApiResponse::success(

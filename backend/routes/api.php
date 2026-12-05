@@ -2,6 +2,7 @@
 
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\UserProfile\Http\Controllers\EducationController;
 use App\Modules\UserProfile\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,5 +55,11 @@ Route::middleware([
     Route::post('/me/experiences', [ProfileController::class, 'storeExperience'])->name('experiences.store');
     Route::put('/me/experiences/{experienceId}', [ProfileController::class, 'updateExperience'])->name('experiences.update');
     Route::delete('/me/experiences/{experienceId}', [ProfileController::class, 'destroyExperience'])->name('experiences.destroy');
+
+    // Education routes
+    Route::get('/me/educations', [EducationController::class, 'index'])->name('educations.index');
+    Route::post('/me/educations', [EducationController::class, 'store'])->name('educations.store');
+    Route::put('/me/educations/{educationId}', [EducationController::class, 'update'])->name('educations.update');
+    Route::delete('/me/educations/{educationId}', [EducationController::class, 'destroy'])->name('educations.destroy');
 
 });
