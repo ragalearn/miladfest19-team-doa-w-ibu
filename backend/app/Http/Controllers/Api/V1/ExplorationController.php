@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\StoreExplorationRequest;
 use App\Models\CareerExplorationResult;
 use App\Models\CareerExplorationSession;
 use App\Models\Occupation;
@@ -15,12 +16,9 @@ class ExplorationController extends Controller
 {
     use BE02ApiResponse;
 
-    public function store(Request $request)
+    public function store(StoreExplorationRequest $request)
     {
-        $filters = $request->validate([
-            'q' => 'nullable|string|max:100',
-            'group_id' => 'nullable|integer|exists:occupation_groups,id',
-        ]);
+        $filters = $request->validated();
 
         return DB::transaction(function () use ($request, $filters) {
             $session = CareerExplorationSession::create([

@@ -25,3 +25,8 @@ Bisa juga: klik kanan collection -> Run collection (folder 00 dulu).
 - AI selalu mode `fallback` (ai_active=false); FE harus menampilkan labelnya.
 - Jangan taruh `token` di Environment (akan menimpa variabel collection). Biarkan hanya `base_url` di environment.
 - Nilai skala/bobot masih PROVISIONAL (config/careerpath.php).
+
+## Tambahan v7
+- Semua endpoint daftar mendukung `?page=&per_page=` (default 20, maks 100; provisional). Parameter sudah ada (nonaktif) di request list Postman.
+- Response sekarang punya field `request_id` (diisi middleware BE-01; bila tidak ada, fallback ke header X-Request-Id, selain itu null).
+- Folder 09 Admin bersifat OPSIONAL: hanya jalan jika backend menyalakan `CP_ADMIN_API_ENABLED=true` dan user punya permission admin dari BE-01. Selain itu respons 404/403 (normal).

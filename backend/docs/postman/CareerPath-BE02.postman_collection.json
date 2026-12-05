@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CareerPath BE-02 API",
-    "_postman_id": "a3005f54-6932-442a-89fb-04bc84b3fbab",
+    "_postman_id": "81189510-8aa5-4541-b5f0-6b14517d057a",
     "description": "Collection BE-02 (profil, eksplorasi, matching, skill gap, guides, saved, roadmap, AI).\n\n**Urutan cepat:** 00 Login -> 01 Sinkron skill (min 3 ber-level) -> 03 Eksplorasi -> 04 Matching -> 05 Skill gap -> 07 Roadmap.\n\nBase URL: `{{base_url}}` (default http://localhost:8000/api). Semua request kecuali login memakai Bearer `{{token}}`.\n\nNilai matching/level masih PROVISIONAL (lihat config/careerpath.php).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -94,6 +94,22 @@
     },
     {
       "key": "interests_id",
+      "value": ""
+    },
+    {
+      "key": "admin_guide_id",
+      "value": ""
+    },
+    {
+      "key": "admin_resource_id",
+      "value": ""
+    },
+    {
+      "key": "admin_roadmap_id",
+      "value": ""
+    },
+    {
+      "key": "admin_stage_id",
       "value": ""
     }
   ],
@@ -460,9 +476,21 @@
                   "path": [
                     "me",
                     "educations"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
                   ]
                 },
-                "description": ""
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
               },
               "event": [
                 {
@@ -647,9 +675,21 @@
                   "path": [
                     "me",
                     "experiences"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
                   ]
                 },
-                "description": ""
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
               },
               "event": [
                 {
@@ -834,9 +874,21 @@
                   "path": [
                     "me",
                     "interests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
                   ]
                 },
-                "description": ""
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
               },
               "event": [
                 {
@@ -1160,9 +1212,21 @@
               "path": [
                 "matching",
                 "runs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
               ]
             },
-            "description": "Daftar run milik user. `meta`: current_page, last_page, total."
+            "description": "Daftar run milik user. `meta`: current_page, per_page, total, last_page."
           },
           "event": [
             {
@@ -1380,9 +1444,21 @@
               ],
               "path": [
                 "saved-careers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
               ]
             },
-            "description": ""
+            "description": "Paginasi: ?page=&per_page=."
           },
           "event": [
             {
@@ -1647,9 +1723,21 @@
               "path": [
                 "me",
                 "roadmaps"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
               ]
             },
-            "description": ""
+            "description": "Paginasi: ?page=&per_page=."
           },
           "event": [
             {
@@ -1784,9 +1872,21 @@
               "path": [
                 "ai",
                 "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
               ]
             },
-            "description": ""
+            "description": "Paginasi: ?page=&per_page=."
           },
           "event": [
             {
@@ -1944,6 +2044,740 @@
                   "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
                   "});",
                   "pm.test('ai_active false', () => pm.expect(pm.response.json().data.ai_active).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Admin (opsional)",
+      "description": "OPSIONAL. Aktif hanya bila CP_ADMIN_API_ENABLED=true di .env backend dan permission admin dari BE-01 tersedia. Default: mati.",
+      "item": [
+        {
+          "name": "Admin: list guides",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "HANYA jika CP_ADMIN_API_ENABLED=true dan user punya permission admin dari BE-01. Selain itu 404/403. Filter opsional: skill_id, publication_status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat guide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides"
+              ]
+            },
+            "description": "Status default `draft`; `published` agar tampil ke user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"objective\": \"Pahami dasar skill\",\n  \"suggested_activity\": \"Latihan harian\",\n  \"sequence_order\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_guide_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah guide",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides/{{admin_guide_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides",
+                "{{admin_guide_id}}"
+              ]
+            },
+            "description": "PUT = kirim field wajib lagi (skill_id, objective).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"objective\": \"Tujuan diperbarui\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus guide",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides/{{admin_guide_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides",
+                "{{admin_guide_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: list learning resources",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat learning resource",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources"
+              ]
+            },
+            "description": "Wajib: name, type. url harus URL valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"name\": \"Dokumentasi Resmi\",\n  \"type\": \"documentation\",\n  \"url\": \"https://example.com/docs\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_resource_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah learning resource",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources/{{admin_resource_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources",
+                "{{admin_resource_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dokumentasi Resmi v2\",\n  \"type\": \"documentation\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus learning resource",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources/{{admin_resource_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources",
+                "{{admin_resource_id}}"
+              ]
+            },
+            "description": "409 jika masih dipakai tahap roadmap (ubah ke archived)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: list roadmap template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat roadmap template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps"
+              ]
+            },
+            "description": "Status default draft. Tidak bisa langsung `published` tanpa tahap (422).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"title\": \"Roadmap Backend\",\n  \"description\": \"Jalur belajar backend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_roadmap_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: tambah tahap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages"
+              ]
+            },
+            "description": "sequence_order harus unik per roadmap. skill_ids/resource_ids menggantikan relasi tahap.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sequence_order\": 1,\n  \"title\": \"Dasar\",\n  \"objective\": \"Kuasai dasar\",\n  \"estimated_weeks\": 4,\n  \"skill_ids\": [\n    \"{{skill_id_1}}\"\n  ],\n  \"resource_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_stage_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah tahap",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages/{{admin_stage_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages",
+                "{{admin_stage_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sequence_order\": 1,\n  \"title\": \"Dasar (revisi)\",\n  \"objective\": \"Kuasai dasar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: publish roadmap",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}"
+              ]
+            },
+            "description": "Berhasil hanya jika sudah punya minimal satu tahap.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"title\": \"Roadmap Backend\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus tahap",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages/{{admin_stage_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages",
+                "{{admin_stage_id}}"
+              ]
+            },
+            "description": "409 jika tahap sudah punya progres user, atau tahap terakhir roadmap published."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus roadmap",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}"
+              ]
+            },
+            "description": "409 jika sudah dipakai user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['success','message','data','meta','errors'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
                 ]
               }
             }

@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\StartRoadmapRequest;
+use App\Http\Requests\Be02\UpdateProgressRequest;
 use App\Models\CareerRoadmap;
 use App\Models\RoadmapProgress;
 use App\Models\UserRoadmap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /** BE02-04 | Template roadmap (read-only untuk user) + roadmap personal + progress. */
 class RoadmapController extends Controller
@@ -21,7 +22,7 @@ class RoadmapController extends Controller
         $q = CareerRoadmap::where('publication_status', config('careerpath.published_status'));
         if ($request->filled('occupation_id')) { $q->where('occupation_id', (int) $request->query('occupation_id')); }
 
-        return $this->ok($q->get(['id', 'occupation_id', 'title', 'description']));
+        return $this->paginated($q->select(['id', 'occupation_id', 'title', 'description'])->orderBy('id'), $request);
     }
 
     public function template(int $id)
@@ -31,12 +32,9 @@ class RoadmapController extends Controller
         return $this->ok($r->load(['stages' => fn ($q) => $q->orderBy('sequence_order'), 'stages.skills:id,name', 'stages.resources']));
     }
 
-    public function start(Request $request)
+    public function start(StartRoadmapRequest $request)
     {
-        $data = $request->validate([
-            'roadmap_id' => 'required|integer|exists:career_roadmaps,id',
-            'matching_run_id' => 'nullable|integer|exists:career_matching_runs,id',
-        ]);
+        $data = $request->validated();
         $uid = $request->user()->id;
         $tpl = CareerRoadmap::where('publication_status', config('careerpath.published_status'))->findOrFail($data['roadmap_id']);
         if (! empty($data['matching_run_id'])) { // ownership
@@ -55,7 +53,10 @@ class RoadmapController extends Controller
 
     public function mine(Request $request)
     {
-        return $this->ok(UserRoadmap::where('user_id', $request->user()->id)->with('roadmap:id,title,occupation_id')->latest('id')->get());
+        return $this->paginated(
+            UserRoadmap::where('user_id', $request->user()->id)->with('roadmap:id,title,occupation_id')->orderByDesc('id'),
+            $request
+        );
     }
 
     public function showMine(Request $request, int $id)
@@ -65,12 +66,11 @@ class RoadmapController extends Controller
         return $this->ok($ur->load('roadmap', 'progress.stage'));
     }
 
-    public function updateProgress(Request $request, int $id, int $stageId)
+    public function updateProgress(UpdateProgressRequest $request, int $id, int $stageId)
     {
-        $data = $request->validate(['status' => ['required', Rule::in(['not_started', 'in_progress', 'done'])]]);
         $ur = UserRoadmap::where('user_id', $request->user()->id)->findOrFail($id); // ownership
         $p = RoadmapProgress::where('user_roadmap_id', $ur->id)->where('stage_id', $stageId)->firstOrFail();
-        $p->update(['status' => $data['status']]);
+        $p->update(['status' => $request->validated()['status']]);
 
         return $this->ok($p, 'Progres diperbarui');
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\StoreSavedCareerRequest;
 use App\Models\Occupation;
 use App\Models\SavedCareer;
 use Illuminate\Http\Request;
@@ -15,12 +16,15 @@ class SavedCareerController extends Controller
 
     public function index(Request $request)
     {
-        return $this->ok(SavedCareer::where('user_id', $request->user()->id)->with('occupation:id,name,slug')->latest('id')->get());
+        return $this->paginated(
+            SavedCareer::where('user_id', $request->user()->id)->with('occupation:id,name,slug')->orderByDesc('id'),
+            $request
+        );
     }
 
-    public function store(Request $request)
+    public function store(StoreSavedCareerRequest $request)
     {
-        $data = $request->validate(['occupation_id' => 'required|integer|exists:occupations,id']);
+        $data = $request->validated();
         Occupation::where('status', config('careerpath.published_status'))->findOrFail($data['occupation_id']);
         $row = SavedCareer::firstOrCreate(['user_id' => $request->user()->id, 'occupation_id' => $data['occupation_id']]);
 

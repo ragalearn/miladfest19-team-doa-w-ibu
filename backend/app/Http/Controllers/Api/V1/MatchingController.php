@@ -27,14 +27,10 @@ class MatchingController extends Controller
         return $this->created($run->load('results.occupation:id,name,slug'), 'Matching selesai');
     }
 
-    /** Riwayat analisis = daftar run milik user. */
+    /** Riwayat analisis = daftar run milik user (terbaru dulu). */
     public function index(Request $request)
     {
-        $page = CareerMatchingRun::where('user_id', $request->user()->id)->latest('id')->paginate(15);
-
-        return $this->ok($page->items(), 'Request berhasil', [
-            'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(),
-        ]);
+        return $this->paginated(CareerMatchingRun::where('user_id', $request->user()->id)->orderByDesc('id'), $request);
     }
 
     public function show(Request $request, int $id)

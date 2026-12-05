@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\StoreAiConversationRequest;
+use App\Http\Requests\Be02\StoreAiMessageRequest;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use Illuminate\Http\Request;
@@ -23,12 +25,12 @@ class AiController extends Controller
 
     public function index(Request $request)
     {
-        return $this->ok(AiConversation::where('user_id', $request->user()->id)->latest('id')->get());
+        return $this->paginated(AiConversation::where('user_id', $request->user()->id)->orderByDesc('id'), $request);
     }
 
-    public function store(Request $request)
+    public function store(StoreAiConversationRequest $request)
     {
-        $data = $request->validate(['title' => 'nullable|string|max:150']);
+        $data = $request->validated();
         $c = AiConversation::create(['user_id' => $request->user()->id, 'title' => $data['title'] ?? null, 'mode' => $this->mode()]);
 
         return $this->created($c);
@@ -41,12 +43,12 @@ class AiController extends Controller
         return $this->ok($c->load('messages'));
     }
 
-    public function message(Request $request, int $id)
+    public function message(StoreAiMessageRequest $request, int $id)
     {
-        $data = $request->validate(['content' => 'required|string|max:2000']);
+        $content = $request->validated()['content'];
         $c = AiConversation::where('user_id', $request->user()->id)->findOrFail($id);
         $mode = $this->mode();
-        AiMessage::create(['conversation_id' => $c->id, 'role' => 'user', 'content' => $data['content'], 'provider_mode' => $mode]);
+        AiMessage::create(['conversation_id' => $c->id, 'role' => 'user', 'content' => $content, 'provider_mode' => $mode]);
         $reply = AiMessage::create([
             'conversation_id' => $c->id, 'role' => 'assistant', 'provider_mode' => $mode,
             'content' => 'Mode fallback (AI belum aktif): jawaban otomatis. Gunakan fitur Matching, Skill Gap, dan Roadmap untuk analisis berbasis data CareerPath.',

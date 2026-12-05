@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminGuideController;
+use App\Http\Controllers\Api\V1\AdminLearningResourceController;
+use App\Http\Controllers\Api\V1\AdminRoadmapController;
 use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\ExplorationController;
 use App\Http\Controllers\Api\V1\GuideController;
@@ -8,6 +11,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoadmapController;
 use App\Http\Controllers\Api\V1\SavedCareerController;
 use App\Http\Controllers\Api\V1\SkillGapController;
+use App\Http\Middleware\Be02AdminOnly;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -58,4 +62,27 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('ai/conversations', [AiController::class, 'store']);
     Route::get('ai/conversations/{id}', [AiController::class, 'show'])->whereNumber('id');
     Route::post('ai/conversations/{id}/messages', [AiController::class, 'message'])->whereNumber('id');
+    // API Admin (opsional): aktif hanya jika CP_ADMIN_API_ENABLED=true DAN Gate 'manage-be02-content' (dari BE-01) mengizinkan.
+    Route::prefix('admin')->middleware(Be02AdminOnly::class)->group(function () {
+        Route::get('skill-guides', [AdminGuideController::class, 'index']);
+        Route::post('skill-guides', [AdminGuideController::class, 'store']);
+        Route::get('skill-guides/{id}', [AdminGuideController::class, 'show'])->whereNumber('id');
+        Route::put('skill-guides/{id}', [AdminGuideController::class, 'update'])->whereNumber('id');
+        Route::delete('skill-guides/{id}', [AdminGuideController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('learning-resources', [AdminLearningResourceController::class, 'index']);
+        Route::post('learning-resources', [AdminLearningResourceController::class, 'store']);
+        Route::get('learning-resources/{id}', [AdminLearningResourceController::class, 'show'])->whereNumber('id');
+        Route::put('learning-resources/{id}', [AdminLearningResourceController::class, 'update'])->whereNumber('id');
+        Route::delete('learning-resources/{id}', [AdminLearningResourceController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('roadmaps', [AdminRoadmapController::class, 'index']);
+        Route::post('roadmaps', [AdminRoadmapController::class, 'store']);
+        Route::get('roadmaps/{id}', [AdminRoadmapController::class, 'show'])->whereNumber('id');
+        Route::put('roadmaps/{id}', [AdminRoadmapController::class, 'update'])->whereNumber('id');
+        Route::delete('roadmaps/{id}', [AdminRoadmapController::class, 'destroy'])->whereNumber('id');
+        Route::post('roadmaps/{id}/stages', [AdminRoadmapController::class, 'storeStage'])->whereNumber('id');
+        Route::put('roadmaps/{id}/stages/{stageId}', [AdminRoadmapController::class, 'updateStage'])->whereNumber(['id', 'stageId']);
+        Route::delete('roadmaps/{id}/stages/{stageId}', [AdminRoadmapController::class, 'destroyStage'])->whereNumber(['id', 'stageId']);
+    });
 });

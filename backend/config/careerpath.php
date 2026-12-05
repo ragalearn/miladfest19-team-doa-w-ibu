@@ -34,4 +34,20 @@ return [
         'provider' => env('CP_AI_PROVIDER'),
         'timeout' => (int) env('CP_AI_TIMEOUT', 15),
     ],
+    // PROVISIONAL (menunggu konfirmasi BE-01/Project Lead): standar pagination
+    'pagination' => [
+        'default_per_page' => 20,
+        'max_per_page' => 100,
+    ],
+
+    // Nilai status publikasi konten yang boleh diisi admin (PROVISIONAL)
+    'publication_statuses' => ['draft', 'published', 'archived'],
+
+    // API Admin BE-02 (guides, learning_resources, template roadmap).
+    // MATI secara default sampai scope BE-02 dikonfirmasi dan permission BE-01 tersedia.
+    // 'ability' = nama Gate/permission dari BE-01; bila belum didefinisikan, semua request ditolak (403).
+    'admin' => [
+        'enabled' => (bool) env('CP_ADMIN_API_ENABLED', false),
+        'ability' => env('CP_ADMIN_ABILITY', 'manage-be02-content'),
+    ],
 ];

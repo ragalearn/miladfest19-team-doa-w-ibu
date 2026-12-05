@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\ProfileResourceRequest;
+use App\Http\Requests\Be02\SyncPreferencesRequest;
+use App\Http\Requests\Be02\SyncSkillsRequest;
+use App\Http\Requests\Be02\UpsertProfileRequest;
 use App\Models\UserEducation;
 use App\Models\UserExperience;
 use App\Models\UserInterest;
@@ -11,19 +15,11 @@ use App\Models\UserProfile;
 use App\Models\UserSkill;
 use App\Models\UserWorkPreference;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /** BE02-00 | Profil, pendidikan, skill, pengalaman, minat, preferensi. Semua data dibatasi ke user login. */
 class ProfileController extends Controller
 {
     use BE02ApiResponse;
-
-    private function levelRule(): array
-    {
-        $r = config('careerpath.skill_levels');
-
-        return ['nullable', 'integer', 'between:'.$r['min'].','.$r['max']];
-    }
 
     public function show(Request $request)
     {
@@ -39,29 +35,18 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function upsertProfile(Request $request)
+    public function upsertProfile(UpsertProfileRequest $request)
     {
-        $data = $request->validate([
-            'education_status' => 'nullable|string|max:100',
-            'field_of_study' => 'nullable|string|max:150',
-            'age_range' => 'nullable|string|max:20',
-            'location' => 'nullable|string|max:150',
-        ]);
-        $profile = UserProfile::updateOrCreate(['user_id' => $request->user()->id], $data);
+        $profile = UserProfile::updateOrCreate(['user_id' => $request->user()->id], $request->validated());
 
         return $this->ok($profile, 'Profil disimpan');
     }
 
     /** PUT /me/skills — bulk upsert. current_level boleh null (= unknown, BUKAN 0). */
-    public function syncSkills(Request $request)
+    public function syncSkills(SyncSkillsRequest $request)
     {
-        $data = $request->validate([
-            'skills' => 'required|array|max:200',
-            'skills.*.skill_id' => 'required|integer|exists:skills,id',
-            'skills.*.current_level' => $this->levelRule(),
-        ]);
         $uid = $request->user()->id;
-        foreach ($data['skills'] as $row) {
+        foreach ($request->validated()['skills'] as $row) {
             UserSkill::updateOrCreate(
                 ['user_id' => $uid, 'skill_id' => $row['skill_id']],
                 ['current_level' => $row['current_level'] ?? null]
@@ -78,66 +63,55 @@ class ProfileController extends Controller
         return $this->ok(null, 'Skill dihapus');
     }
 
-    public function syncPreferences(Request $request)
+    public function syncPreferences(SyncPreferencesRequest $request)
     {
-        $data = $request->validate(['preferences' => 'required|array|max:30', 'preferences.*' => 'string|max:50']);
         $uid = $request->user()->id;
         UserWorkPreference::where('user_id', $uid)->delete();
-        foreach (array_unique($data['preferences']) as $code) {
+        foreach (array_unique($request->validated()['preferences']) as $code) {
             UserWorkPreference::create(['user_id' => $uid, 'preference_code' => $code]);
         }
 
         return $this->ok(UserWorkPreference::where('user_id', $uid)->pluck('preference_code'), 'Preferensi disimpan');
     }
 
-    /** CRUD sederhana untuk educations | experiences | interests. */
-    private function map(string $resource): array
+    /** CRUD sederhana untuk educations | experiences | interests (aturan validasi ada di ProfileResourceRequest). */
+    private function modelFor(string $resource): string
     {
         return match ($resource) {
-            'educations' => [UserEducation::class, [
-                'education_level' => 'required|string|max:100', 'program_name' => 'nullable|string|max:150',
-                'institution' => 'nullable|string|max:150', 'qualification' => 'nullable|string|max:150',
-            ]],
-            'experiences' => [UserExperience::class, [
-                'type' => ['required', Rule::in(['job', 'internship', 'project', 'practice', 'organization'])],
-                'title' => 'required|string|max:200', 'description' => 'nullable|string|max:3000',
-                'started_at' => 'nullable|date', 'ended_at' => 'nullable|date|after_or_equal:started_at',
-            ]],
-            'interests' => [UserInterest::class, [
-                'occupation_id' => 'nullable|integer|exists:occupations,id', 'category_code' => 'nullable|string|max:50',
-                'notes' => 'nullable|string|max:255',
-            ]],
+            'educations' => UserEducation::class,
+            'experiences' => UserExperience::class,
+            'interests' => UserInterest::class,
             default => abort(404),
         };
     }
 
     public function index(Request $request, string $resource)
     {
-        [$model] = $this->map($resource);
+        $model = $this->modelFor($resource);
 
-        return $this->ok($model::where('user_id', $request->user()->id)->get());
+        return $this->paginated($model::where('user_id', $request->user()->id)->orderBy('id'), $request);
     }
 
-    public function store(Request $request, string $resource)
+    public function store(ProfileResourceRequest $request, string $resource)
     {
-        [$model, $rules] = $this->map($resource);
-        $row = $model::create($request->validate($rules) + ['user_id' => $request->user()->id]);
+        $model = $this->modelFor($resource);
+        $row = $model::create($request->validated() + ['user_id' => $request->user()->id]);
 
         return $this->created($row);
     }
 
-    public function update(Request $request, string $resource, int $id)
+    public function update(ProfileResourceRequest $request, string $resource, int $id)
     {
-        [$model, $rules] = $this->map($resource);
+        $model = $this->modelFor($resource);
         $row = $model::where('user_id', $request->user()->id)->findOrFail($id); // ownership
-        $row->update($request->validate($rules));
+        $row->update($request->validated());
 
         return $this->ok($row, 'Data diperbarui');
     }
 
     public function destroy(Request $request, string $resource, int $id)
     {
-        [$model] = $this->map($resource);
+        $model = $this->modelFor($resource);
         $model::where('user_id', $request->user()->id)->findOrFail($id)->delete();
 
         return $this->ok(null, 'Data dihapus');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Concerns\BE02ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Be02\StoreSkillGapRequest;
 use App\Models\Occupation;
 use App\Models\SkillGapAnalysis;
 use App\Services\SkillGapService;
@@ -14,12 +15,9 @@ class SkillGapController extends Controller
 {
     use BE02ApiResponse;
 
-    public function store(Request $request, SkillGapService $service)
+    public function store(StoreSkillGapRequest $request, SkillGapService $service)
     {
-        $data = $request->validate([
-            'occupation_id' => 'required|integer|exists:occupations,id',
-            'matching_result_id' => 'nullable|integer|exists:career_matching_results,id',
-        ]);
+        $data = $request->validated();
         if (! empty($data['matching_result_id'])) { // ownership: hasil harus dari run milik user ini
             \App\Models\CareerMatchingResult::whereHas('run', fn ($q) => $q->where('user_id', $request->user()->id))
                 ->findOrFail($data['matching_result_id']);
