@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Route;
  | Rute BE-02. Daftarkan dari routes/api.php (milik BE-01) dengan SATU baris:
  |     require __DIR__.'/be02_api.php';
  | Semua rute di bawah memerlukan auth:sanctum (mode token/cookie final = API-OD-01, milik BE-01).
- | Path/prefix bersifat usulan sampai kontrak endpoint G1 §5 diisi.
+ | Prefix /api berasal dari routes/api.php (BE-01); tidak ada prefix v1. Path bersifat usulan sampai kontrak endpoint G1 §5 diisi.
  */
-Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
     // Profil & data user
     Route::get('me/profile', [ProfileController::class, 'show']);
     Route::put('me/profile', [ProfileController::class, 'upsertProfile']);

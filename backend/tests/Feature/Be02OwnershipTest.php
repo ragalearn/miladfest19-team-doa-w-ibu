@@ -18,13 +18,13 @@ class Be02OwnershipTest extends TestCase
         $b = User::factory()->create();
         $conv = AiConversation::create(['user_id' => $a->id, 'title' => 'x', 'mode' => 'fallback']);
 
-        $this->actingAs($b, 'sanctum')->getJson("/api/v1/ai/conversations/{$conv->id}")->assertNotFound();
-        $this->actingAs($a, 'sanctum')->getJson("/api/v1/ai/conversations/{$conv->id}")->assertOk();
+        $this->actingAs($b, 'sanctum')->getJson("/api/ai/conversations/{$conv->id}")->assertNotFound();
+        $this->actingAs($a, 'sanctum')->getJson("/api/ai/conversations/{$conv->id}")->assertOk();
     }
 
     public function test_guest_is_unauthorized(): void
     {
-        $this->getJson('/api/v1/me/profile')->assertUnauthorized();
+        $this->getJson('/api/me/profile')->assertUnauthorized();
     }
 
     public function test_ai_reply_is_labelled_fallback_not_live(): void
@@ -33,7 +33,7 @@ class Be02OwnershipTest extends TestCase
         $conv = AiConversation::create(['user_id' => $u->id, 'mode' => 'fallback']);
 
         $this->actingAs($u, 'sanctum')
-            ->postJson("/api/v1/ai/conversations/{$conv->id}/messages", ['content' => 'halo'])
+            ->postJson("/api/ai/conversations/{$conv->id}/messages", ['content' => 'halo'])
             ->assertCreated()
             ->assertJsonPath('data.mode', 'fallback')
             ->assertJsonPath('data.ai_active', false);
@@ -42,7 +42,7 @@ class Be02OwnershipTest extends TestCase
     public function test_profile_upsert_and_empty_readiness(): void
     {
         $u = User::factory()->create();
-        $this->actingAs($u, 'sanctum')->putJson('/api/v1/me/profile', ['field_of_study' => 'Informatika'])->assertOk();
-        $this->getJson('/api/v1/me/readiness')->assertOk()->assertJsonPath('data.ready_for_matching', false);
+        $this->actingAs($u, 'sanctum')->putJson('/api/me/profile', ['field_of_study' => 'Informatika'])->assertOk();
+        $this->getJson('/api/me/readiness')->assertOk()->assertJsonPath('data.ready_for_matching', false);
     }
 }

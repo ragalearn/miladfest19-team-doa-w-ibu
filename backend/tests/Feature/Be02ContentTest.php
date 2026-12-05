@@ -47,34 +47,34 @@ class Be02ContentTest extends TestCase
     public function test_roadmap_template_lists_ordered_stages_and_hides_drafts(): void
     {
         $this->actingAs($this->demo(), 'sanctum');
-        $this->getJson('/api/v1/roadmaps')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/roadmaps')->assertOk()->assertJsonCount(1, 'data');
 
         $id = CareerRoadmap::first()->id;
-        $this->getJson("/api/v1/roadmaps/{$id}")->assertOk()
+        $this->getJson("/api/roadmaps/{$id}")->assertOk()
             ->assertJsonCount(3, 'data.stages')
             ->assertJsonPath('data.stages.0.sequence_order', 1);
 
         CareerRoadmap::first()->update(['publication_status' => 'draft']);
-        $this->getJson("/api/v1/roadmaps/{$id}")->assertNotFound();
-        $this->getJson('/api/v1/roadmaps')->assertJsonCount(0, 'data');
+        $this->getJson("/api/roadmaps/{$id}")->assertNotFound();
+        $this->getJson('/api/roadmaps')->assertJsonCount(0, 'data');
     }
 
     public function test_user_roadmap_progress_and_ownership(): void
     {
         $this->actingAs($this->demo(), 'sanctum');
-        $res = $this->postJson('/api/v1/me/roadmaps', ['roadmap_id' => CareerRoadmap::first()->id])
+        $res = $this->postJson('/api/me/roadmaps', ['roadmap_id' => CareerRoadmap::first()->id])
             ->assertCreated()->assertJsonCount(3, 'data.progress');
         $urId = $res->json('data.id');
         $stageId = RoadmapStage::orderBy('sequence_order')->first()->id;
 
-        $this->patchJson("/api/v1/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'done'])->assertOk();
+        $this->patchJson("/api/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'done'])->assertOk();
         $this->assertSame('done', RoadmapProgress::where('stage_id', $stageId)->first()->status);
-        $this->patchJson("/api/v1/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'selesai-banget'])->assertStatus(422);
+        $this->patchJson("/api/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'selesai-banget'])->assertStatus(422);
 
         $other = User::factory()->create();
         $this->actingAs($other, 'sanctum')
-            ->patchJson("/api/v1/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'not_started'])->assertNotFound();
-        $this->getJson("/api/v1/me/roadmaps/{$urId}")->assertNotFound();
+            ->patchJson("/api/me/roadmaps/{$urId}/stages/{$stageId}", ['status' => 'not_started'])->assertNotFound();
+        $this->getJson("/api/me/roadmaps/{$urId}")->assertNotFound();
         $this->assertSame('done', RoadmapProgress::where('stage_id', $stageId)->first()->status);
     }
 
@@ -82,15 +82,15 @@ class Be02ContentTest extends TestCase
     {
         $occ = Occupation::where('slug', 'demo-backend-developer')->first();
         $this->actingAs($this->demo(), 'sanctum');
-        $this->postJson('/api/v1/saved-careers', ['occupation_id' => $occ->id])->assertCreated();
-        $this->postJson('/api/v1/saved-careers', ['occupation_id' => $occ->id])->assertCreated();
+        $this->postJson('/api/saved-careers', ['occupation_id' => $occ->id])->assertCreated();
+        $this->postJson('/api/saved-careers', ['occupation_id' => $occ->id])->assertCreated();
         $this->assertSame(1, SavedCareer::count());
 
         $this->actingAs(User::factory()->create(), 'sanctum')
-            ->getJson('/api/v1/saved-careers')->assertOk()->assertJsonCount(0, 'data');
+            ->getJson('/api/saved-careers')->assertOk()->assertJsonCount(0, 'data');
 
         $draft = Occupation::create(['name' => 'Draft Job', 'slug' => 'draft-job', 'status' => 'draft']);
-        $this->postJson('/api/v1/saved-careers', ['occupation_id' => $draft->id])->assertNotFound();
+        $this->postJson('/api/saved-careers', ['occupation_id' => $draft->id])->assertNotFound();
     }
 
     public function test_exploration_returns_published_without_personal_score(): void
@@ -98,7 +98,7 @@ class Be02ContentTest extends TestCase
         Occupation::create(['name' => 'Backend Hidden', 'slug' => 'backend-hidden', 'status' => 'draft']);
         $this->actingAs($this->demo(), 'sanctum');
 
-        $this->postJson('/api/v1/exploration-sessions', ['q' => 'Backend'])
+        $this->postJson('/api/exploration-sessions', ['q' => 'Backend'])
             ->assertCreated()
             ->assertJsonCount(1, 'data.results')
             ->assertJsonPath('data.results.0.occupation.slug', 'demo-backend-developer')
@@ -109,25 +109,25 @@ class Be02ContentTest extends TestCase
     {
         $skill = Skill::where('code', 'demo-php')->first();
         $this->actingAs($this->demo(), 'sanctum');
-        $this->getJson("/api/v1/skill-guides?skill_id={$skill->id}")->assertOk()
+        $this->getJson("/api/skill-guides?skill_id={$skill->id}")->assertOk()
             ->assertJsonCount(1, 'data.guides')->assertJsonCount(1, 'data.resources');
 
         SkillDevelopmentGuide::query()->update(['publication_status' => 'draft']);
-        $this->getJson("/api/v1/skill-guides?skill_id={$skill->id}")->assertJsonCount(0, 'data.guides');
-        $this->getJson('/api/v1/skill-guides')->assertStatus(422);
+        $this->getJson("/api/skill-guides?skill_id={$skill->id}")->assertJsonCount(0, 'data.guides');
+        $this->getJson('/api/skill-guides')->assertStatus(422);
     }
 
     public function test_demo_user_full_flow_matching_then_skill_gap(): void
     {
         $occ = Occupation::where('slug', 'demo-backend-developer')->first();
         $this->actingAs($this->demo(), 'sanctum');
-        $this->getJson('/api/v1/me/readiness')->assertJsonPath('data.ready_for_matching', true);
+        $this->getJson('/api/me/readiness')->assertJsonPath('data.ready_for_matching', true);
 
-        $this->postJson('/api/v1/matching/runs')->assertCreated();
+        $this->postJson('/api/matching/runs')->assertCreated();
         // php 4/4, sql 3/3, git 2/2 terpenuhi; api (NULL) & test (tak ada) = unknown, dilewati => 80
         $this->assertEquals(80.0, (float) CareerMatchingResult::first()->score);
 
-        $this->postJson('/api/v1/skill-gap', ['occupation_id' => $occ->id])->assertCreated();
+        $this->postJson('/api/skill-gap', ['occupation_id' => $occ->id])->assertCreated();
         $api = SkillGapResult::where('skill_id', Skill::where('code', 'demo-api')->value('id'))->first();
         $this->assertSame('unknown', $api->status);
         $this->assertNull($api->current_level);

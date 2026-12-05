@@ -41,7 +41,7 @@ class Be02DomainTest extends TestCase
     public function test_matching_needs_minimum_known_skills(): void
     {
         $u = User::factory()->create();
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/matching/runs')
+        $this->actingAs($u, 'sanctum')->postJson('/api/matching/runs')
             ->assertStatus(422)
             ->assertJsonPath('errors.code', 'insufficient_data');
         $this->assertSame('insufficient_data', CareerMatchingRun::first()->status);
@@ -51,7 +51,7 @@ class Be02DomainTest extends TestCase
     {
         [$u, $occ, $s] = $this->fixture();
 
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/matching/runs')->assertCreated();
+        $this->actingAs($u, 'sanctum')->postJson('/api/matching/runs')->assertCreated();
 
         $r = CareerMatchingResult::first();
         // s1 5/4 -> 1.0 ; s2 3/3 -> 1.0 ; s4 unknown dilewati => skill 100% => 0.8 * 100 = 80
@@ -63,8 +63,8 @@ class Be02DomainTest extends TestCase
     public function test_each_matching_creates_new_run_and_snapshot_is_kept(): void
     {
         [$u] = $this->fixture();
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/matching/runs')->assertCreated();
-        $this->postJson('/api/v1/matching/runs')->assertCreated();
+        $this->actingAs($u, 'sanctum')->postJson('/api/matching/runs')->assertCreated();
+        $this->postJson('/api/matching/runs')->assertCreated();
 
         $this->assertSame(2, CareerMatchingRun::count());
         $this->assertSame(2, \App\Models\AnalysisSnapshot::count());
@@ -76,7 +76,7 @@ class Be02DomainTest extends TestCase
         // tambah syarat yang user belum capai: s3 butuh level 4, user level 1
         OccupationSkill::create(['occupation_id' => $occ->id, 'skill_id' => $s['s3']->id, 'requirement_type' => 'recommended', 'target_level' => 4]);
 
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/skill-gap', ['occupation_id' => $occ->id])->assertCreated();
+        $this->actingAs($u, 'sanctum')->postJson('/api/skill-gap', ['occupation_id' => $occ->id])->assertCreated();
 
         $by = SkillGapResult::all()->keyBy('skill_id');
         $this->assertSame('met', $by[$s['s1']->id]->status);
@@ -91,7 +91,7 @@ class Be02DomainTest extends TestCase
     public function test_matching_run_is_immutable(): void
     {
         [$u] = $this->fixture();
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/matching/runs')->assertCreated();
+        $this->actingAs($u, 'sanctum')->postJson('/api/matching/runs')->assertCreated();
 
         $this->expectException(\LogicException::class);
         CareerMatchingRun::first()->update(['status' => 'x']);
@@ -101,10 +101,10 @@ class Be02DomainTest extends TestCase
     {
         [$u] = $this->fixture();
         $other = User::factory()->create();
-        $this->actingAs($u, 'sanctum')->postJson('/api/v1/matching/runs')->assertCreated();
+        $this->actingAs($u, 'sanctum')->postJson('/api/matching/runs')->assertCreated();
         $id = CareerMatchingRun::first()->id;
 
-        $this->actingAs($other, 'sanctum')->getJson("/api/v1/matching/runs/{$id}")->assertNotFound();
+        $this->actingAs($other, 'sanctum')->getJson("/api/matching/runs/{$id}")->assertNotFound();
     }
 
     public function test_skills_level_out_of_range_is_rejected_but_null_is_allowed(): void
@@ -113,8 +113,8 @@ class Be02DomainTest extends TestCase
         $sk = Skill::create(['name' => 'PHP']);
         $this->actingAs($u, 'sanctum');
 
-        $this->putJson('/api/v1/me/skills', ['skills' => [['skill_id' => $sk->id, 'current_level' => 99]]])->assertStatus(422);
-        $this->putJson('/api/v1/me/skills', ['skills' => [['skill_id' => $sk->id, 'current_level' => null]]])->assertOk();
+        $this->putJson('/api/me/skills', ['skills' => [['skill_id' => $sk->id, 'current_level' => 99]]])->assertStatus(422);
+        $this->putJson('/api/me/skills', ['skills' => [['skill_id' => $sk->id, 'current_level' => null]]])->assertOk();
         $this->assertNull(UserSkill::first()->current_level);
     }
 }
