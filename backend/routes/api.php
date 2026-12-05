@@ -1,15 +1,10 @@
 <?php
 
+use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Endpoint untuk mengambil informasi user yang sedang login.
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
-// Endpoint untuk memeriksa kondisi API CareerPath.
+// API Health Check
 Route::get('/health', function () {
     return ApiResponse::success(
         [
@@ -19,3 +14,31 @@ Route::get('/health', function () {
         'CareerPath API berjalan.'
     );
 })->name('api.health');
+
+// Authentication - Guest
+Route::post('/auth/register', [
+    AuthController::class,
+    'register',
+])->name('auth.register');
+
+Route::post('/auth/login', [
+    AuthController::class,
+    'login',
+])
+    ->middleware('throttle:6,1')
+    ->name('auth.login');
+
+// Authentication - Protected
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post('/auth/logout', [
+        AuthController::class,
+        'logout',
+    ])->name('auth.logout');
+
+    Route::get('/me', [
+        AuthController::class,
+        'me',
+    ])->name('auth.me');
+
+});
