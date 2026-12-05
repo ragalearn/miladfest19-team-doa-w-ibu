@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role', 'status', 'disabled_at', 'disabled_reason'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -41,5 +41,20 @@ class User extends Authenticatable
     public function experiences(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(UserExperience::class);
+    }
+
+    public function userSkills(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserSkill::class);
+    }
+
+    public function userInterests(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserInterest::class);
+    }
+
+    public function workPreference(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(UserWorkPreference::class);
     }
 }

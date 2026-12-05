@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminSubcategoryRequest;
 use App\Models\OccupationSubcategory;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminSubcategoryController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -85,7 +94,22 @@ class AdminSubcategoryController extends Controller
 
     public function store(AdminSubcategoryRequest $request)
     {
-        $subcategory = OccupationSubcategory::create($request->validated());
+        $httpRequest = request();
+        $subcategory = DB::transaction(function () use ($request, $httpRequest) {
+            $subcategory = OccupationSubcategory::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'occupation_subcategory',
+                $subcategory->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $subcategory;
+        });
 
         return ApiResponse::success(
             $subcategory,
@@ -97,6 +121,7 @@ class AdminSubcategoryController extends Controller
 
     public function update(AdminSubcategoryRequest $request, int $id)
     {
+        $httpRequest = request();
         $subcategory = OccupationSubcategory::find($id);
 
         if (! $subcategory) {
@@ -107,7 +132,22 @@ class AdminSubcategoryController extends Controller
             );
         }
 
-        $subcategory->update($request->validated());
+        $subcategory = DB::transaction(function () use ($request, $httpRequest, $subcategory, $id) {
+            $oldValues = $subcategory->getAttributes();
+            $subcategory->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'occupation_subcategory',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $subcategory->fresh();
+        });
 
         return ApiResponse::success(
             $subcategory,

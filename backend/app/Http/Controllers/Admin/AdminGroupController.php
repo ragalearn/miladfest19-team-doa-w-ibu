@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminGroupRequest;
 use App\Models\OccupationGroup;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminGroupController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -85,7 +94,22 @@ class AdminGroupController extends Controller
 
     public function store(AdminGroupRequest $request)
     {
-        $group = OccupationGroup::create($request->validated());
+        $httpRequest = request();
+        $group = DB::transaction(function () use ($request, $httpRequest) {
+            $group = OccupationGroup::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'occupation_group',
+                $group->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $group;
+        });
 
         return ApiResponse::success(
             $group,
@@ -97,6 +121,7 @@ class AdminGroupController extends Controller
 
     public function update(AdminGroupRequest $request, int $id)
     {
+        $httpRequest = request();
         $group = OccupationGroup::find($id);
 
         if (! $group) {
@@ -107,7 +132,22 @@ class AdminGroupController extends Controller
             );
         }
 
-        $group->update($request->validated());
+        $group = DB::transaction(function () use ($request, $httpRequest, $group, $id) {
+            $oldValues = $group->getAttributes();
+            $group->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'occupation_group',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $group->fresh();
+        });
 
         return ApiResponse::success(
             $group,
