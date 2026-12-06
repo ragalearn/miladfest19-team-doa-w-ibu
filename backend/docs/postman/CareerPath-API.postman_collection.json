@@ -1,0 +1,4766 @@
+{
+  "info": {
+    "name": "CareerPath API (BE-01 + BE-02)",
+    "_postman_id": "81189510-8aa5-4541-b5f0-6b14517d057a",
+    "description": "Collection gabungan CareerPath API. Termasuk semua endpoint BE-01 (auth, public, admin dashboard, master data, governance, import) dan BE-02 (profil, eksplorasi, matching, skill gap, guides, saved, roadmap, AI).\n\nBase URL: {{base_url}} (default http://localhost:8000/api).\n\nFolder 00-05: BE-01. Folder 00-09 (dipertahankan): BE-02 collection asli.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "demo_email",
+      "value": "demo.be02@careerpath.test"
+    },
+    {
+      "key": "demo_password",
+      "value": "password"
+    },
+    {
+      "key": "skill_id_1",
+      "value": "1"
+    },
+    {
+      "key": "skill_id_2",
+      "value": "2"
+    },
+    {
+      "key": "skill_id_3",
+      "value": "3"
+    },
+    {
+      "key": "skill_id_4",
+      "value": "4"
+    },
+    {
+      "key": "occupation_id",
+      "value": "1"
+    },
+    {
+      "key": "exploration_id",
+      "value": ""
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "matching_result_id",
+      "value": ""
+    },
+    {
+      "key": "gap_id",
+      "value": ""
+    },
+    {
+      "key": "roadmap_id",
+      "value": ""
+    },
+    {
+      "key": "stage_id",
+      "value": ""
+    },
+    {
+      "key": "user_roadmap_id",
+      "value": ""
+    },
+    {
+      "key": "conversation_id",
+      "value": ""
+    },
+    {
+      "key": "educations_id",
+      "value": ""
+    },
+    {
+      "key": "experiences_id",
+      "value": ""
+    },
+    {
+      "key": "interests_id",
+      "value": ""
+    },
+    {
+      "key": "admin_guide_id",
+      "value": ""
+    },
+    {
+      "key": "admin_resource_id",
+      "value": ""
+    },
+    {
+      "key": "admin_roadmap_id",
+      "value": ""
+    },
+    {
+      "key": "admin_stage_id",
+      "value": ""
+    }
+  ],
+  "item": [
+{
+  "name": "00 Authentication",
+  "description": "Endpoint autentikasi milik BE-01. Jalankan Login terlebih dahulu untuk mendapatkan token.",
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/register",
+          "host": ["{{base_url}}"],
+          "path": ["auth", "register"]
+        },
+        "description": "Mendaftarkan pengguna baru (admin atau user).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Admin Contoh\",\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\",\n  \"password_confirmation\": \"{{admin_password}}\",\n  \"role\": \"admin\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login (simpan token otomatis)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["auth", "login"]
+        },
+        "description": "Login dan menyimpan access token ke variabel `access_token`.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.access_token; if (v !== undefined && v !== null) pm.collectionVariables.set('access_token', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get authenticated user (/me)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/me",
+          "host": ["{{base_url}}"],
+          "path": ["me"]
+        },
+        "description": "Mengambil data user yang sedang login.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('user_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/logout",
+          "host": ["{{base_url}}"],
+          "path": ["auth", "logout"]
+        },
+        "description": "Logout dan mencabut token.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+{
+  "name": "01 Public APIs",
+  "description": "Endpoint publik yang dapat diakses tanpa autentikasi.",
+  "item": [
+    {
+      "name": "List categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/public/categories",
+          "host": ["{{base_url}}"],
+          "path": ["public", "categories"],
+          "query": [
+            { "key": "page", "value": "1", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar kategori publik (hanya published)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Category children",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/public/categories/{{occupation_id}}/children",
+          "host": ["{{base_url}}"],
+          "path": ["public", "categories", "{{occupation_id}}", "children"]
+        },
+        "description": "Anak kategori dari category tertentu."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subcategory groups",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/public/subcategories/{{occupation_id}}/groups",
+          "host": ["{{base_url}}"],
+          "path": ["public", "subcategories", "{{occupation_id}}", "groups"]
+        },
+        "description": "Grup dari subcategory tertentu."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List occupations",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/public/occupations",
+          "host": ["{{base_url}}"],
+          "path": ["public", "occupations"],
+          "query": [
+            { "key": "page", "value": "1", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true },
+            { "key": "search", "value": "", "disabled": true }
+          ]
+        },
+        "description": "Daftar profesi publik (hanya published)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Occupation detail by slug",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/public/occupations/developer-backend",
+          "host": ["{{base_url}}"],
+          "path": ["public", "occupations", "developer-backend"]
+        },
+        "description": "Detail profesi berdasarkan slug."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+{
+  "name": "02 Admin Dashboard",
+  "description": "Ringkasan statistik admin (A01). Hanya role admin.",
+  "item": [
+    {
+      "name": "GET admin dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "dashboard"]
+        },
+        "description": "Statistik dashboard: published_occupations, pending_reviews, draft_items, active_skills.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+{
+  "name": "03 Admin Master Data",
+  "description": "CRUD master data taksonomi (A02-A06). Hanya role admin.",
+  "item": [
+    {
+      "name": "List categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/categories",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "categories"],
+          "query": [
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar kategori."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create category",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/categories",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "categories"]
+        },
+        "description": "Buat kategori baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"CAT-TECH\",\n  \"name\": \"Teknologi\",\n  \"description\": \"Bidang teknologi\",\n  \"publication_status\": \"draft\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('category_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show category",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/categories/{{category_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "categories", "{{category_id}}"]
+        },
+        "description": "Detail kategori.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update category",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/categories/{{category_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "categories", "{{category_id}}"]
+        },
+        "description": "Ubah kategori.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Teknologi (Revisi)\",\n  \"publication_status\": \"review\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archive category",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/categories/{{category_id}}/archive",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "categories", "{{category_id}}", "archive"]
+        },
+        "description": "Arsipkan kategori (hanya published).",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List subcategories",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/subcategories",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "subcategories"],
+          "query": [
+            { "key": "category_code", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar subkategori."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create subcategory",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/subcategories",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "subcategories"]
+        },
+        "description": "Buat subkategori baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category_code\": \"CAT-TECH\",\n  \"code\": \"SUBCAT-DEV\",\n  \"name\": \"Pengembangan Perangkat Lunak\",\n  \"publication_status\": \"draft\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('subcategory_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show subcategory",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/subcategories/{{subcategory_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "subcategories", "{{subcategory_id}}"]
+        },
+        "description": "Detail subkategori.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update subcategory",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/subcategories/{{subcategory_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "subcategories", "{{subcategory_id}}"]
+        },
+        "description": "Ubah subkategori.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pengembangan Perangkat Lunak (Revisi)\",\n  \"publication_status\": \"review\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List groups",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/groups",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "groups"],
+          "query": [
+            { "key": "subcategory_code", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar grup profesi."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create group",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/groups",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "groups"]
+        },
+        "description": "Buat grup profesi baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subcategory_code\": \"SUBCAT-DEV\",\n  \"code\": \"GROUP-BACKEND\",\n  \"name\": \"Back-end Developer\",\n  \"description\": \"Membangun sistem back-end\",\n  \"publication_status\": \"draft\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('group_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show group",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/groups/{{group_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "groups", "{{group_id}}"]
+        },
+        "description": "Detail grup.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update group",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/groups/{{group_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "groups", "{{group_id}}"]
+        },
+        "description": "Ubah grup profesi.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Back-end Developer (Senior)\",\n  \"publication_status\": \"review\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List occupations",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupations",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupations"],
+          "query": [
+            { "key": "group_code", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar profesi."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create occupation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupations",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupations"]
+        },
+        "description": "Buat profesi baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"group_code\": \"GROUP-BACKEND\",\n  \"code\": \"OCC-BACKEND-01\",\n  \"slug\": \"back-end-developer-01\",\n  \"name\": \"Back-end Developer\",\n  \"summary\": \"Membangun sistem back-end\",\n  \"publication_status\": \"draft\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('occupation_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show occupation",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupations/{{occupation_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupations", "{{occupation_id}}"]
+        },
+        "description": "Detail profesi.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update occupation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupations/{{occupation_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupations", "{{occupation_id}}"]
+        },
+        "description": "Ubah profesi.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Back-end Developer (Senior)\",\n  \"publication_status\": \"review\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archive occupation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupations/{{occupation_id}}/archive",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupations", "{{occupation_id}}", "archive"]
+        },
+        "description": "Arsipkan profesi (hanya published).",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List skills",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/skills",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "skills"],
+          "query": [
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar skill."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create skill",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/skills",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "skills"]
+        },
+        "description": "Buat skill baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"SKILL-PHP\",\n  \"name\": \"PHP\",\n  \"description\": \"Bahasa pemrograman PHP\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('skill_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show skill",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/skills/{{skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "skills", "{{skill_id}}"]
+        },
+        "description": "Detail skill.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update skill",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/skills/{{skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "skills", "{{skill_id}}"]
+        },
+        "description": "Ubah skill.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"PHP (Laravel)\",\n  \"description\": \"Bahasa pemrograman PHP dengan Laravel\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete skill",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/skills/{{skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "skills", "{{skill_id}}"]
+        },
+        "description": "Hapus skill.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List occupation skills",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupation-skills",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupation-skills"],
+          "query": [
+            { "key": "occupation_id", "value": "{{occupation_id}}", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar mapping profesi-skill."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create occupation skill",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupation-skills",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupation-skills"]
+        },
+        "description": "Buat mapping profesi-skill.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"occupation_code\": \"{{occupation_id}}\",\n  \"skill_code\": \"SKILL-PHP\",\n  \"requirement_type\": \"required\",\n  \"target_level\": 3,\n  \"priority\": 1\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('occupation_skill_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show occupation skill",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupation-skills/{{occupation_skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupation-skills", "{{occupation_skill_id}}"]
+        },
+        "description": "Detail mapping.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update occupation skill",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupation-skills/{{occupation_skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupation-skills", "{{occupation_skill_id}}"]
+        },
+        "description": "Ubah mapping profesi-skill.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requirement_type\": \"required\",\n  \"target_level\": 4,\n  \"priority\": 1\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete occupation skill",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/master-data/occupation-skills/{{occupation_skill_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "master-data", "occupation-skills", "{{occupation_skill_id}}"]
+        },
+        "description": "Hapus mapping profesi-skill.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+{
+  "name": "04 Admin Governance",
+  "description": "A13-A16: Data sources, review, user management, audit logs. Hanya role admin.",
+  "item": [
+    {
+      "name": "List data sources",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources"],
+          "query": [
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "type", "value": "", "disabled": true },
+            { "key": "verification_status", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar sumber data.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create data source",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources"]
+        },
+        "description": "Buat sumber data baru.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source_name\": \"Sumber Contoh\",\n  \"source_type\": \"website\",\n  \"url\": \"https://example.com\",\n  \"notes\": \"Sumber data referensi\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('data_source_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show data source",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources/{{data_source_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources", "{{data_source_id}}"]
+        },
+        "description": "Detail sumber data.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update data source",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources/{{data_source_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources", "{{data_source_id}}"]
+        },
+        "description": "Ubah sumber data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notes\": \"Catatan diperbarui\",\n  \"verification_status\": \"pending\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify data source",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources/{{data_source_id}}/verify",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources", "{{data_source_id}}", "verify"]
+        },
+        "description": "Verifikasi sumber data.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject data source",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/data-sources/{{data_source_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "data-sources", "{{data_source_id}}", "reject"]
+        },
+        "description": "Tolak sumber data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Tidak dapat diakses\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List review queue",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review"],
+          "query": [
+            { "key": "entity_type", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar konten menunggu review.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submit for review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review/occupation_category/{{category_id}}/submit",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review", "occupation_category", "{{category_id}}", "submit"]
+        },
+        "description": "Ajukan kategori ke review.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review/occupation_category/{{category_id}}/approve",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review", "occupation_category", "{{category_id}}", "approve"]
+        },
+        "description": "Setujui review kategori.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review/occupation_category/{{category_id}}/publish",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review", "occupation_category", "{{category_id}}", "publish"]
+        },
+        "description": "Publikasikan kategori.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review/occupation_category/{{category_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review", "occupation_category", "{{category_id}}", "reject"]
+        },
+        "description": "Tolak review kategori.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Perlu revisi\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archive review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review/occupation_category/{{category_id}}/archive",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review", "occupation_category", "{{category_id}}", "archive"]
+        },
+        "description": "Arsipkan kategori (hanya published).",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List users",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users"],
+          "query": [
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "role", "value": "", "disabled": true },
+            { "key": "status", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar pengguna.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show user",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{user_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{user_id}}"]
+        },
+        "description": "Detail pengguna.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update user role",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{user_id}}/role",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{user_id}}", "role"]
+        },
+        "description": "Ubah role pengguna.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"user\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update user status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{user_id}}/status",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{user_id}}", "status"]
+        },
+        "description": "Ubah status pengguna.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"active\",\n  \"disabled_reason\": null\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List audit logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/audit-logs",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "audit-logs"],
+          "query": [
+            { "key": "actor_id", "value": "", "disabled": true },
+            { "key": "action", "value": "", "disabled": true },
+            { "key": "entity_type", "value": "", "disabled": true },
+            { "key": "date_from", "value": "", "disabled": true },
+            { "key": "date_to", "value": "", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Daftar log audit.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+{
+  "name": "05 Excel Import",
+  "description": "A17-A20: Impor Excel master data (template, upload, validate, preview, commit, history, error report). Hanya role admin. Membutuhkan file .xlsx lokal.",
+  "item": [
+    {
+      "name": "Download template",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/template",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "template"]
+        },
+        "description": "Unduh template V3 (.xlsx).",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upload XLSX",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "multipart/form-data" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports"]
+        },
+        "description": "Unggah file Excel .xlsx untuk diimpor.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });",
+              "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('batch_id', v); } catch (e) {}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validate batch",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/{{batch_id}}/validate",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "{{batch_id}}", "validate"]
+        },
+        "description": "Validasi workbook yang diunggah.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preview batch",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/{{batch_id}}/preview",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "{{batch_id}}", "preview"]
+        },
+        "description": "Pratinjau hasil validasi per sheet.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Commit batch",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/{{batch_id}}/commit",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "{{batch_id}}", "commit"]
+        },
+        "description": "Commit staging ke master tables.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get batch detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/{{batch_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "{{batch_id}}"]
+        },
+        "description": "Detail batch impor.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download error report",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports/{{batch_id}}/error-report",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports", "{{batch_id}}", "error-report"]
+        },
+        "description": "Unduh laporan error (.xlsx) jika ada.",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Import history",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/imports",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "imports"],
+          "query": [
+            { "key": "page", "value": "1", "disabled": true },
+            { "key": "per_page", "value": "20", "disabled": true }
+          ]
+        },
+        "description": "Riwayat impor (pagination).",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Envelope valid', () => { const j = pm.response.json(); ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k)); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+},
+    {
+      "name": "00 Auth (BE-01)",
+      "description": "Milik BE-01. Jalankan dulu sebelum request lain.",
+      "item": [
+        {
+          "name": "Login (ambil token otomatis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Endpoint milik BE-01. Token otomatis disimpan ke variabel `token`. Jika path/field login BE-01 berbeda, ubah request ini saja. User demo dibuat oleh Be02DemoSeeder (hanya lokal).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demo_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login berhasil (2xx)', () => pm.expect(pm.response.code).to.be.within(200,299));",
+                  "const j = pm.response.json();",
+                  "const d = j.data || j;",
+                  "const t = d.token || d.access_token || d.plain_text_token || (d.data && d.data.token) || j.token;",
+                  "pm.test('Token ditemukan di response', () => pm.expect(t, 'Cek bentuk response login BE-01 lalu sesuaikan script ini').to.be.ok);",
+                  "if (t) pm.collectionVariables.set('token', t);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Profil & Data User (BE02-00)",
+      "description": "Semua data dibatasi ke user login.",
+      "item": [
+        {
+          "name": "Get profil lengkap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "profile"
+              ]
+            },
+            "description": "Semua data profil user login: profile, educations, skills, experiences, interests, work_preferences."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Simpan profil (upsert)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "profile"
+              ]
+            },
+            "description": "Semua field opsional. Hanya mengubah data milik user login.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"education_status\": \"Mahasiswa\",\n  \"field_of_study\": \"Informatika\",\n  \"age_range\": \"18-24\",\n  \"location\": \"Pekanbaru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cek readiness matching",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/readiness",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "readiness"
+              ]
+            },
+            "description": "Dihitung saat diminta. `ready_for_matching` true jika skill dengan level diketahui >= batas (provisional 3). `missing` berisi 'profile' dan/atau 'known_skills'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "pm.test('Punya ready_for_matching', () => pm.expect(pm.response.json().data).to.have.property('ready_for_matching'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron skill (bulk upsert)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/skills",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "skills"
+              ]
+            },
+            "description": "`current_level` 0-5 (provisional, API-OD-04). **`null` = unknown (belum tahu), BUKAN 0.** FE wajib membedakan keduanya. skill_id harus ada di tabel skills.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skills\": [\n    {\n      \"skill_id\": \"{{skill_id_1}}\",\n      \"current_level\": 3\n    },\n    {\n      \"skill_id\": \"{{skill_id_2}}\",\n      \"current_level\": 2\n    },\n    {\n      \"skill_id\": \"{{skill_id_3}}\",\n      \"current_level\": 4\n    },\n    {\n      \"skill_id\": \"{{skill_id_4}}\",\n      \"current_level\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus satu skill",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/skills/{{skill_id_4}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "skills",
+                "{{skill_id_4}}"
+              ]
+            },
+            "description": "Hapus skill milik user login."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ganti preferensi kerja",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/work-preferences",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "work-preferences"
+              ]
+            },
+            "description": "Mengganti SELURUH set preferensi (bukan menambah). Kode bebas, maks 50 karakter, maks 30 item.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    \"remote\",\n    \"hybrid\",\n    \"full_time\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Pendidikan, Pengalaman, Minat",
+      "description": "",
+      "item": [
+        {
+          "name": "Pendidikan",
+          "description": "",
+          "item": [
+            {
+              "name": "List pendidikan",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/educations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "educations"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tambah pendidikan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/educations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "educations"
+                  ]
+                },
+                "description": "Wajib: education_level.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"education_level\": \"S1\",\n  \"program_name\": \"Teknik Informatika\",\n  \"institution\": \"Universitas Contoh\",\n  \"qualification\": \"Sarjana\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});",
+                      "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('educations_id', v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ubah pendidikan",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/educations/{{educations_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "educations",
+                    "{{educations_id}}"
+                  ]
+                },
+                "description": "Hanya bisa mengubah data milik sendiri; milik user lain -> 404.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"education_level\": \"S1\",\n  \"program_name\": \"Sistem Informasi\",\n  \"institution\": \"Universitas Contoh\",\n  \"qualification\": \"Sarjana\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Hapus pendidikan",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/educations/{{educations_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "educations",
+                    "{{educations_id}}"
+                  ]
+                },
+                "description": "Hanya milik sendiri."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pengalaman",
+          "description": "",
+          "item": [
+            {
+              "name": "List pengalaman",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/experiences",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "experiences"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tambah pengalaman",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/experiences",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "experiences"
+                  ]
+                },
+                "description": "Wajib: experience_type (job|internship|project|practice|organization) dan title. ended_at harus >= started_at.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"experience_type\": \"project\",\n  \"title\": \"Proyek API CareerPath\",\n  \"description\": \"Membangun REST API Laravel\",\n  \"started_at\": \"2026-09-01\",\n  \"ended_at\": \"2026-11-30\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});",
+                      "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('experiences_id', v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ubah pengalaman",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/experiences/{{experiences_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "experiences",
+                    "{{experiences_id}}"
+                  ]
+                },
+                "description": "Hanya bisa mengubah data milik sendiri; milik user lain -> 404.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"experience_type\": \"internship\",\n  \"title\": \"Magang Backend\",\n  \"description\": \"Magang 3 bulan\",\n  \"started_at\": \"2026-06-01\",\n  \"ended_at\": \"2026-08-31\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Hapus pengalaman",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/experiences/{{experiences_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "experiences",
+                    "{{experiences_id}}"
+                  ]
+                },
+                "description": "Hanya milik sendiri."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Minat",
+          "description": "",
+          "item": [
+            {
+              "name": "List minat",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/interests",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "interests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Paginasi: ?page=&per_page= (default 20, maks 100; provisional)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tambah minat",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/interests",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "interests"
+                  ]
+                },
+                "description": "Semua field opsional. occupation_id harus ada di tabel occupations.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"category_code\": \"teknologi\",\n  \"notes\": \"Tertarik backend\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});",
+                      "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('interests_id', v); } catch (e) {}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Ubah minat",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/interests/{{interests_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "interests",
+                    "{{interests_id}}"
+                  ]
+                },
+                "description": "Hanya bisa mengubah data milik sendiri; milik user lain -> 404.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"category_code\": \"teknologi\",\n  \"notes\": \"Minat diperbarui\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Hapus minat",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me/interests/{{interests_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me",
+                    "interests",
+                    "{{interests_id}}"
+                  ]
+                },
+                "description": "Hanya milik sendiri."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Envelope valid', () => {",
+                      "  const j = pm.response.json();",
+                      "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Eksplorasi Karier (BE02-01)",
+      "description": "",
+      "item": [
+        {
+          "name": "Buat sesi eksplorasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/exploration-sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exploration-sessions"
+              ]
+            },
+            "description": "Hasil hanya profesi **Published**, **tanpa skor personal**, maks 50. Filter opsional: `q` (nama), `group_id`. Otomatis menyimpan `occupation_id` pertama ke variabel.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"\",\n  \"group_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('exploration_id', v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.results[0].occupation_id; if (v !== undefined && v !== null) pm.collectionVariables.set('occupation_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail sesi eksplorasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/exploration-sessions/{{exploration_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exploration-sessions",
+                "{{exploration_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Matching (BE02-02)",
+      "description": "",
+      "item": [
+        {
+          "name": "Jalankan matching (run baru)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/matching/runs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "matching",
+                "runs"
+              ]
+            },
+            "description": "Tanpa body. Setiap POST membuat run BARU (tidak menimpa). Jika data kurang -> **422** dengan `errors.code = insufficient_data` (jalankan Sinkron skill dulu, minimal 3 skill ber-level). Skor dihitung backend; bobot masih provisional (API-OD-05)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('run_id', v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.results[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('matching_result_id', v); } catch (e) {}",
+                  "try { const v = pm.response.json().data.results[0].occupation_id; if (v !== undefined && v !== null) pm.collectionVariables.set('occupation_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat matching (paginasi)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/matching/runs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "matching",
+                "runs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Daftar run milik user. `meta`: current_page, per_page, total, last_page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail run matching",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/matching/runs/{{run_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "matching",
+                "runs",
+                "{{run_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Skill Gap & Panduan (BE02-03)",
+      "description": "",
+      "item": [
+        {
+          "name": "Hitung skill gap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/skill-gap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "skill-gap"
+              ]
+            },
+            "description": "Wajib: occupation_id (profesi Published). `matching_result_id` opsional (harus dari run milik sendiri). Skill level NULL ditandai unknown, berbeda dari 0.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"matching_result_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('gap_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail skill gap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/skill-gap/{{gap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "skill-gap",
+                "{{gap_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Panduan & sumber belajar per skill",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/skill-guides?skill_id={{skill_id_1}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "skill-guides"
+              ],
+              "query": [
+                {
+                  "key": "skill_id",
+                  "value": "{{skill_id_1}}"
+                }
+              ]
+            },
+            "description": "Wajib query `skill_id`. Hanya konten Published, berisi `guides` (urut sequence_order) dan `resources`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Saved Careers (BE02-04)",
+      "description": "",
+      "item": [
+        {
+          "name": "List profesi tersimpan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saved-careers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saved-careers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Paginasi: ?page=&per_page=."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Simpan profesi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saved-careers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saved-careers"
+              ]
+            },
+            "description": "Idempoten per (user, occupation). Hanya profesi Published.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus dari tersimpan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saved-careers/{{occupation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saved-careers",
+                "{{occupation_id}}"
+              ]
+            },
+            "description": "Path memakai occupation_id, bukan id saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Roadmap (BE02-04)",
+      "description": "",
+      "item": [
+        {
+          "name": "List template roadmap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmaps?occupation_id={{occupation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roadmaps"
+              ],
+              "query": [
+                {
+                  "key": "occupation_id",
+                  "value": "{{occupation_id}}"
+                }
+              ]
+            },
+            "description": "Template read-only (Published). Query occupation_id opsional (hapus bila mau semua)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('roadmap_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail template roadmap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmaps/{{roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roadmaps",
+                "{{roadmap_id}}"
+              ]
+            },
+            "description": "Berisi stages (terurut), skills, resources."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.stages[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set('stage_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mulai roadmap personal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "roadmaps"
+              ]
+            },
+            "description": "`matching_run_id` opsional (harus milik sendiri). Membuat progres `not_started` untuk semua tahap.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roadmap_id\": \"{{roadmap_id}}\",\n  \"matching_run_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('user_roadmap_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List roadmap saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "roadmaps"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Paginasi: ?page=&per_page=."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail roadmap saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/roadmaps/{{user_roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "roadmaps",
+                "{{user_roadmap_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update progres tahap",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/roadmaps/{{user_roadmap_id}}/stages/{{stage_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "roadmaps",
+                "{{user_roadmap_id}}",
+                "stages",
+                "{{stage_id}}"
+              ]
+            },
+            "description": "status: not_started | in_progress | done. `stage_id` = id tahap template.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 AI Assistant (BE02-05)",
+      "description": "",
+      "item": [
+        {
+          "name": "List percakapan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ai/conversations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ai",
+                "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Paginasi: ?page=&per_page=."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat percakapan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ai/conversations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ai",
+                "conversations"
+              ]
+            },
+            "description": "`mode` selalu **fallback** sampai provider AI terpasang (API-OD-09).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tanya karier backend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('conversation_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail percakapan + pesan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ai/conversations/{{conversation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ai",
+                "conversations",
+                "{{conversation_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim pesan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ai/conversations/{{conversation_id}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ai",
+                "conversations",
+                "{{conversation_id}}",
+                "messages"
+              ]
+            },
+            "description": "Balasan masih jawaban otomatis. Response: `mode`, `ai_active=false`, `reply`. **FE wajib menampilkan label mode fallback.**",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Karier apa yang cocok untuk saya?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "pm.test('ai_active false', () => pm.expect(pm.response.json().data.ai_active).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Admin (opsional)",
+      "description": "OPSIONAL. Aktif hanya bila CP_ADMIN_API_ENABLED=true di .env backend dan permission admin dari BE-01 tersedia. Default: mati.",
+      "item": [
+        {
+          "name": "Admin: list guides",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "HANYA jika CP_ADMIN_API_ENABLED=true dan user punya permission admin dari BE-01. Selain itu 404/403. Filter opsional: skill_id, publication_status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat guide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides"
+              ]
+            },
+            "description": "Status default `draft`; `published` agar tampil ke user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"objective\": \"Pahami dasar skill\",\n  \"suggested_activity\": \"Latihan harian\",\n  \"sequence_order\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_guide_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah guide",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides/{{admin_guide_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides",
+                "{{admin_guide_id}}"
+              ]
+            },
+            "description": "PUT = kirim field wajib lagi (skill_id, objective).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"objective\": \"Tujuan diperbarui\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus guide",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-guides/{{admin_guide_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-guides",
+                "{{admin_guide_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: list learning resources",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat learning resource",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources"
+              ]
+            },
+            "description": "Wajib: name, type. url harus URL valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_id\": \"{{skill_id_1}}\",\n  \"name\": \"Dokumentasi Resmi\",\n  \"type\": \"documentation\",\n  \"url\": \"https://example.com/docs\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_resource_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah learning resource",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources/{{admin_resource_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources",
+                "{{admin_resource_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dokumentasi Resmi v2\",\n  \"type\": \"documentation\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus learning resource",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/learning-resources/{{admin_resource_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "learning-resources",
+                "{{admin_resource_id}}"
+              ]
+            },
+            "description": "409 jika masih dipakai tahap roadmap (ubah ke archived)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: list roadmap template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: buat roadmap template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps"
+              ]
+            },
+            "description": "Status default draft. Tidak bisa langsung `published` tanpa tahap (422).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"title\": \"Roadmap Backend\",\n  \"description\": \"Jalur belajar backend\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_roadmap_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: tambah tahap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages"
+              ]
+            },
+            "description": "sequence_order harus unik per roadmap. skill_ids/resource_ids menggantikan relasi tahap.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sequence_order\": 1,\n  \"title\": \"Dasar\",\n  \"objective\": \"Kuasai dasar\",\n  \"estimated_weeks\": 4,\n  \"skill_ids\": [\n    \"{{skill_id_1}}\"\n  ],\n  \"resource_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});",
+                  "try { const v = pm.response.json().data.id; if (v !== undefined && v !== null) pm.collectionVariables.set('admin_stage_id', v); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ubah tahap",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages/{{admin_stage_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages",
+                "{{admin_stage_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sequence_order\": 1,\n  \"title\": \"Dasar (revisi)\",\n  \"objective\": \"Kuasai dasar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: publish roadmap",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}"
+              ]
+            },
+            "description": "Berhasil hanya jika sudah punya minimal satu tahap.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupation_id\": \"{{occupation_id}}\",\n  \"title\": \"Roadmap Backend\",\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus tahap",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}/stages/{{admin_stage_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}",
+                "stages",
+                "{{admin_stage_id}}"
+              ]
+            },
+            "description": "409 jika tahap sudah punya progres user, atau tahap terakhir roadmap published."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: hapus roadmap",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/roadmaps/{{admin_roadmap_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "roadmaps",
+                "{{admin_roadmap_id}}"
+              ]
+            },
+            "description": "409 jika sudah dipakai user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Envelope valid', () => {",
+                  "  const j = pm.response.json();",
+                  "  ['data','message','meta','request_id'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
