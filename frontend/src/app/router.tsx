@@ -6,10 +6,24 @@ import {
   RequireRole,
 } from '@/app/guards'
 import { ROUTES } from '@/config/routes'
+import { AdminEducationPage } from '@/features/admin/AdminEducationPage'
+import { AdminIndustriesWorkplacesPage } from '@/features/admin/AdminIndustriesWorkplacesPage'
+import { AdminOccupationFormPage } from '@/features/admin/AdminOccupationFormPage'
+import { AdminOccupationRequirementsPage } from '@/features/admin/AdminOccupationRequirementsPage'
+import { AdminOccupationsPage } from '@/features/admin/AdminOccupationsPage'
+import { AdminOverviewPage } from '@/features/admin/AdminOverviewPage'
 import { AdminRoadmapsPage } from '@/features/admin/AdminRoadmapsPage'
+import { AdminSkillsPage } from '@/features/admin/AdminSkillsPage'
+import { AdminTaxonomyPage } from '@/features/admin/AdminTaxonomyPage'
+import { AdminWorkplaceMappingPage } from '@/features/admin/AdminWorkplaceMappingPage'
 import { LazyDesignSystemPage } from '@/features/design-system/LazyDesignSystemPage'
 import { ExploreFieldsPage } from '@/features/public/ExploreFieldsPage'
+import { FieldExplorerPage } from '@/features/public/FieldExplorerPage'
 import { LandingPage } from '@/features/public/LandingPage'
+import { LoginPage } from '@/features/public/LoginPage'
+import { ProfessionDetailPage } from '@/features/public/ProfessionDetailPage'
+import { ProfessionDirectoryPage } from '@/features/public/ProfessionDirectoryPage'
+import { RegisterPage } from '@/features/public/RegisterPage'
 import {
   ForbiddenPage,
   FoundationRouteShell,
@@ -41,27 +55,15 @@ export const appRouter = createBrowserRouter([
     children: [
       { path: ROUTES.HOME, element: <LandingPage /> },
       { path: ROUTES.EXPLORE, element: <ExploreFieldsPage /> },
-      {
-        path: ROUTES.EXPLORE_CATEGORY,
-        element: <FoundationRouteShell frameCode="P03" />,
-      },
-      {
-        path: ROUTES.PROFESSIONS,
-        element: <FoundationRouteShell frameCode="P04" />,
-      },
-      {
-        path: ROUTES.PROFESSION_DETAIL,
-        element: <FoundationRouteShell frameCode="P05" />,
-      },
+      { path: ROUTES.EXPLORE_CATEGORY, element: <FieldExplorerPage /> },
+      { path: ROUTES.PROFESSIONS, element: <ProfessionDirectoryPage /> },
+      { path: ROUTES.PROFESSION_DETAIL, element: <ProfessionDetailPage /> },
 
       {
         element: <GuestOnly />,
         children: [
-          { path: ROUTES.LOGIN, element: <FoundationRouteShell frameCode="P06" /> },
-          {
-            path: ROUTES.REGISTER,
-            element: <FoundationRouteShell frameCode="P07" />,
-          },
+          { path: ROUTES.LOGIN, element: <LoginPage /> },
+          { path: ROUTES.REGISTER, element: <RegisterPage /> },
         ],
       },
 
@@ -177,43 +179,43 @@ export const appRouter = createBrowserRouter([
             children: [
               {
                 path: ROUTES.ADMIN_HOME,
-                element: <FoundationRouteShell frameCode="A01" />,
+                element: <AdminOverviewPage />,
               },
               {
                 path: ROUTES.ADMIN_TAXONOMY,
-                element: <FoundationRouteShell frameCode="A02" />,
+                element: <AdminTaxonomyPage />,
               },
               {
                 path: ROUTES.ADMIN_OCCUPATIONS,
-                element: <FoundationRouteShell frameCode="A03" />,
+                element: <AdminOccupationsPage />,
               },
               {
                 path: ROUTES.ADMIN_OCCUPATION_NEW,
-                element: <FoundationRouteShell frameCode="A04" />,
+                element: <AdminOccupationFormPage />,
               },
               {
                 path: ROUTES.ADMIN_OCCUPATION_EDIT,
-                element: <FoundationRouteShell frameCode="A04" />,
+                element: <AdminOccupationFormPage />,
               },
               {
                 path: ROUTES.ADMIN_OCCUPATION_REQUIREMENTS,
-                element: <FoundationRouteShell frameCode="A05" />,
+                element: <AdminOccupationRequirementsPage />,
               },
               {
                 path: ROUTES.ADMIN_SKILLS,
-                element: <FoundationRouteShell frameCode="A06" />,
+                element: <AdminSkillsPage />,
               },
               {
                 path: ROUTES.ADMIN_EDUCATION,
-                element: <FoundationRouteShell frameCode="A07" />,
+                element: <AdminEducationPage />,
               },
               {
                 path: ROUTES.ADMIN_INDUSTRY_WORKPLACE,
-                element: <FoundationRouteShell frameCode="A08" />,
+                element: <AdminIndustriesWorkplacesPage />,
               },
               {
                 path: ROUTES.ADMIN_WORKPLACE_MAPPING,
-                element: <FoundationRouteShell frameCode="A09" />,
+                element: <AdminWorkplaceMappingPage />,
               },
               {
                 path: ROUTES.ADMIN_ROADMAPS,

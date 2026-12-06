@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/app/useAuth'
 import { LoadingState } from '@/components/ui/States'
 import { ENV } from '@/config/env'
-import { ROUTES } from '@/config/routes'
+import { ROUTES, resolvePostAuthPath } from '@/config/routes'
 import type { UserRole } from '@/types/auth'
 
 /**
@@ -76,6 +76,7 @@ export function RequireRole({
 
 export function GuestOnly() {
   const { status, isAuthenticated, user } = useAuth()
+  const location = useLocation()
 
   if (status === 'loading') {
     return (
@@ -86,7 +87,14 @@ export function GuestOnly() {
   }
 
   if (isAuthenticated && user) {
-    const target = user.role === 'admin' ? ROUTES.ADMIN_HOME : ROUTES.APP_HOME
+    if (
+      user.role === 'user' &&
+      location.pathname === ROUTES.REGISTER &&
+      user.onboarding_completed !== true
+    ) {
+      return <Navigate to={ROUTES.APP_ONBOARDING} replace />
+    }
+    const target = resolvePostAuthPath(user.role, location.state)
     return <Navigate to={target} replace />
   }
 
