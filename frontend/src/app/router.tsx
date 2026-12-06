@@ -6,8 +6,41 @@ import {
   RequireRole,
 } from '@/app/guards'
 import { ROUTES } from '@/config/routes'
+import { ExploreFieldsPage } from '@/features/public/ExploreFieldsPage'
 import { LazyDesignSystemPage } from '@/features/design-system/LazyDesignSystemPage'
 import { LandingPage } from '@/features/public/LandingPage'
+import {
+  AiAssistantPage,
+  AnalysisHistoryPage,
+  CareerGoalReadinessPage,
+  CareerMatchingFormPage,
+  CareerMatchingResultsPage,
+  CareerMatchingReviewPage,
+  EducationPathFinderPage,
+  ExplorationResultsPage,
+  HierarchicalCareerFilterPage,
+  InitialOnboardingPage,
+  MyProfilePage,
+  PersonalizedRoadmapPage,
+  SavedCareersPage,
+  SkillDevelopmentPage,
+  SkillGapAnalysisPage,
+  UserDashboardPage,
+  WorkActivityPreferencesPage,
+  WorkplaceRecommendationsPage,
+} from '@/features/user'
+import {
+  AdminUsersPage,
+  AuditLogsPage,
+  BulkImportPage,
+  ContentReviewPage,
+  DataSourcesPage,
+  ImportHistoryPage,
+  ImportPreviewPage,
+  ImportResultPage,
+  LearningResourcesPage,
+  RoadmapFormPage,
+} from '@/features/admin'
 import {
   ForbiddenPage,
   FoundationRouteShell,
@@ -38,7 +71,7 @@ export const appRouter = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: ROUTES.HOME, element: <LandingPage /> },
-      { path: ROUTES.EXPLORE, element: <FoundationRouteShell frameCode="P02" /> },
+      { path: ROUTES.EXPLORE, element: <ExploreFieldsPage /> },
       {
         path: ROUTES.EXPLORE_CATEGORY,
         element: <FoundationRouteShell frameCode="P03" />,
@@ -80,7 +113,7 @@ export const appRouter = createBrowserRouter([
             path: ROUTES.APP_ONBOARDING,
             element: <UserLayout variant="minimal" pageTitle="Onboarding Profil" />,
             children: [
-              { index: true, element: <FoundationRouteShell frameCode="U01" /> },
+              { index: true, element: <InitialOnboardingPage /> },
             ],
           },
 
@@ -90,71 +123,71 @@ export const appRouter = createBrowserRouter([
             children: [
               {
                 path: ROUTES.APP_HOME,
-                element: <FoundationRouteShell frameCode="U02" />,
+                element: <UserDashboardPage />,
               },
               {
                 path: ROUTES.APP_EXPLORATION_PREFERENCES,
-                element: <FoundationRouteShell frameCode="U03" />,
+                element: <WorkActivityPreferencesPage />,
               },
               {
                 path: ROUTES.APP_EXPLORATION_FILTER,
-                element: <FoundationRouteShell frameCode="U04" />,
+                element: <HierarchicalCareerFilterPage />,
               },
               {
                 path: ROUTES.APP_EXPLORATION_RESULTS,
-                element: <FoundationRouteShell frameCode="U05" />,
+                element: <ExplorationResultsPage />,
               },
               {
                 path: ROUTES.APP_READINESS,
-                element: <FoundationRouteShell frameCode="U06" />,
+                element: <CareerGoalReadinessPage />,
               },
               {
                 path: ROUTES.APP_MATCHING,
-                element: <FoundationRouteShell frameCode="U07" />,
+                element: <CareerMatchingFormPage />,
               },
               {
                 path: ROUTES.APP_MATCHING_REVIEW,
-                element: <FoundationRouteShell frameCode="U08" />,
+                element: <CareerMatchingReviewPage />,
               },
               {
                 path: ROUTES.APP_MATCHING_RESULTS,
-                element: <FoundationRouteShell frameCode="U09" />,
+                element: <CareerMatchingResultsPage />,
               },
               {
                 path: ROUTES.APP_WORKPLACE,
-                element: <FoundationRouteShell frameCode="U10" />,
+                element: <WorkplaceRecommendationsPage />,
               },
               {
                 path: ROUTES.APP_SKILL_GAP,
-                element: <FoundationRouteShell frameCode="U11" />,
+                element: <SkillGapAnalysisPage />,
               },
               {
                 path: ROUTES.APP_EDUCATION,
-                element: <FoundationRouteShell frameCode="U12" />,
+                element: <EducationPathFinderPage />,
               },
               {
                 path: ROUTES.APP_SKILL_DEVELOPMENT,
-                element: <FoundationRouteShell frameCode="U13" />,
+                element: <SkillDevelopmentPage />,
               },
               {
                 path: ROUTES.APP_ROADMAP,
-                element: <FoundationRouteShell frameCode="U14" />,
+                element: <PersonalizedRoadmapPage />,
               },
               {
                 path: ROUTES.APP_SAVED,
-                element: <FoundationRouteShell frameCode="U15" />,
+                element: <SavedCareersPage />,
               },
               {
                 path: ROUTES.APP_HISTORY,
-                element: <FoundationRouteShell frameCode="U16" />,
+                element: <AnalysisHistoryPage />,
               },
               {
                 path: ROUTES.APP_PROFILE,
-                element: <FoundationRouteShell frameCode="U17" />,
+                element: <MyProfilePage />,
               },
               {
                 path: ROUTES.APP_AI_ASSISTANT,
-                element: <FoundationRouteShell frameCode="U18" />,
+                element: <AiAssistantPage />,
               },
             ],
           },
@@ -219,47 +252,47 @@ export const appRouter = createBrowserRouter([
               },
               {
                 path: ROUTES.ADMIN_ROADMAP_NEW,
-                element: <FoundationRouteShell frameCode="A11" />,
+                element: <RoadmapFormPage />,
               },
               {
                 path: ROUTES.ADMIN_ROADMAP_EDIT,
-                element: <FoundationRouteShell frameCode="A11" />,
+                element: <RoadmapFormPage />,
               },
               {
                 path: ROUTES.ADMIN_LEARNING_RESOURCES,
-                element: <FoundationRouteShell frameCode="A12" />,
+                element: <LearningResourcesPage />,
               },
               {
                 path: ROUTES.ADMIN_SOURCES,
-                element: <FoundationRouteShell frameCode="A13" />,
+                element: <DataSourcesPage />,
               },
               {
                 path: ROUTES.ADMIN_REVIEW,
-                element: <FoundationRouteShell frameCode="A14" />,
+                element: <ContentReviewPage />,
               },
               {
                 path: ROUTES.ADMIN_USERS,
-                element: <FoundationRouteShell frameCode="A15" />,
+                element: <AdminUsersPage />,
               },
               {
                 path: ROUTES.ADMIN_AUDIT,
-                element: <FoundationRouteShell frameCode="A16" />,
+                element: <AuditLogsPage />,
               },
               {
                 path: ROUTES.ADMIN_IMPORT,
-                element: <FoundationRouteShell frameCode="A17" />,
+                element: <BulkImportPage />,
               },
               {
                 path: ROUTES.ADMIN_IMPORT_PREVIEW,
-                element: <FoundationRouteShell frameCode="A18" />,
+                element: <ImportPreviewPage />,
               },
               {
                 path: ROUTES.ADMIN_IMPORT_RESULT,
-                element: <FoundationRouteShell frameCode="A19" />,
+                element: <ImportResultPage />,
               },
               {
                 path: ROUTES.ADMIN_IMPORT_HISTORY,
-                element: <FoundationRouteShell frameCode="A20" />,
+                element: <ImportHistoryPage />,
               },
             ],
           },

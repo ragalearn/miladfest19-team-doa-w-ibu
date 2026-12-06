@@ -126,7 +126,7 @@ export const adminApi = {
   },
 
   updateUserStatus(userId: OpaqueId, status: AccountStatus, reason?: string) {
-    return apiClient.patch<AdminUserDto>(API_ENDPOINTS.ADMIN.USER_STATUS(userId), {
+    return apiClient.put<AdminUserDto>(API_ENDPOINTS.ADMIN.USER_STATUS(userId), {
       status,
       reason,
     })
