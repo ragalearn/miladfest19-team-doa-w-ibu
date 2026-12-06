@@ -1,3 +1,4 @@
+import { Suspense, lazy, type ComponentType, type ReactElement } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import {
   GuestOnly,
@@ -5,6 +6,7 @@ import {
   RequireDesignBoardEnabled,
   RequireRole,
 } from '@/app/guards'
+import { LoadingState } from '@/components/ui/States'
 import { ROUTES } from '@/config/routes'
 import { AdminEducationPage } from '@/features/admin/AdminEducationPage'
 import { AdminIndustriesWorkplacesPage } from '@/features/admin/AdminIndustriesWorkplacesPage'
@@ -24,17 +26,27 @@ import { LoginPage } from '@/features/public/LoginPage'
 import { ProfessionDetailPage } from '@/features/public/ProfessionDetailPage'
 import { ProfessionDirectoryPage } from '@/features/public/ProfessionDirectoryPage'
 import { RegisterPage } from '@/features/public/RegisterPage'
-import {
-  ForbiddenPage,
-  FoundationRouteShell,
-  NotFoundPage,
-} from '@/features/shared/FoundationPages'
+import { ForbiddenPage, NotFoundPage } from '@/features/shared/FoundationPages'
 import {
   AdminLayout,
   DevDesignLayout,
   PublicLayout,
   UserLayout,
 } from '@/layouts'
+
+function lazyRoute(
+  loader: () => Promise<ComponentType>,
+  loadingTitle: string,
+): ReactElement {
+  const LazyComponent = lazy(async () => ({
+    default: await loader(),
+  }))
+  return (
+    <Suspense fallback={<LoadingState title={loadingTitle} />}>
+      <LazyComponent />
+    </Suspense>
+  )
+}
 
 export const appRouter = createBrowserRouter([
   // P00 Design System Board (Developer only)
@@ -84,7 +96,13 @@ export const appRouter = createBrowserRouter([
             path: ROUTES.APP_ONBOARDING,
             element: <UserLayout variant="minimal" pageTitle="Onboarding Profil" />,
             children: [
-              { index: true, element: <FoundationRouteShell frameCode="U01" /> },
+              {
+                index: true,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.InitialOnboardingPage),
+                  'Memuat onboarding profil...',
+                ),
+              },
             ],
           },
 
@@ -94,71 +112,140 @@ export const appRouter = createBrowserRouter([
             children: [
               {
                 path: ROUTES.APP_HOME,
-                element: <FoundationRouteShell frameCode="U02" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.UserDashboardPage),
+                  'Memuat ringkasan karier...',
+                ),
               },
               {
                 path: ROUTES.APP_EXPLORATION_PREFERENCES,
-                element: <FoundationRouteShell frameCode="U03" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then(
+                      (m) => m.WorkActivityPreferencesPage,
+                    ),
+                  'Memuat preferensi aktivitas...',
+                ),
               },
               {
                 path: ROUTES.APP_EXPLORATION_FILTER,
-                element: <FoundationRouteShell frameCode="U04" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then(
+                      (m) => m.HierarchicalCareerFilterPage,
+                    ),
+                  'Memuat filter bidang karier...',
+                ),
               },
               {
                 path: ROUTES.APP_EXPLORATION_RESULTS,
-                element: <FoundationRouteShell frameCode="U05" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.ExplorationResultsPage),
+                  'Memuat hasil eksplorasi...',
+                ),
               },
               {
                 path: ROUTES.APP_READINESS,
-                element: <FoundationRouteShell frameCode="U06" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.CareerGoalReadinessPage),
+                  'Memuat kesiapan karier...',
+                ),
               },
               {
                 path: ROUTES.APP_MATCHING,
-                element: <FoundationRouteShell frameCode="U07" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.CareerMatchingFormPage),
+                  'Memuat form pencocokan karier...',
+                ),
               },
               {
                 path: ROUTES.APP_MATCHING_REVIEW,
-                element: <FoundationRouteShell frameCode="U08" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.CareerMatchingReviewPage),
+                  'Memuat tinjauan profil matching...',
+                ),
               },
               {
                 path: ROUTES.APP_MATCHING_RESULTS,
-                element: <FoundationRouteShell frameCode="U09" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then(
+                      (m) => m.CareerMatchingResultsPage,
+                    ),
+                  'Memuat hasil pencocokan karier...',
+                ),
               },
               {
                 path: ROUTES.APP_WORKPLACE,
-                element: <FoundationRouteShell frameCode="U10" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then(
+                      (m) => m.WorkplaceRecommendationsPage,
+                    ),
+                  'Memuat informasi tempat kerja...',
+                ),
               },
               {
                 path: ROUTES.APP_SKILL_GAP,
-                element: <FoundationRouteShell frameCode="U11" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.SkillGapAnalysisPage),
+                  'Memuat analisis skill gap...',
+                ),
               },
               {
                 path: ROUTES.APP_EDUCATION,
-                element: <FoundationRouteShell frameCode="U12" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.EducationPathFinderPage),
+                  'Memuat jalur pendidikan...',
+                ),
               },
               {
                 path: ROUTES.APP_SKILL_DEVELOPMENT,
-                element: <FoundationRouteShell frameCode="U13" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.SkillDevelopmentPage),
+                  'Memuat rekomendasi pengembangan skill...',
+                ),
               },
               {
                 path: ROUTES.APP_ROADMAP,
-                element: <FoundationRouteShell frameCode="U14" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/user').then((m) => m.PersonalizedRoadmapPage),
+                  'Memuat roadmap personal...',
+                ),
               },
               {
                 path: ROUTES.APP_SAVED,
-                element: <FoundationRouteShell frameCode="U15" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.SavedCareersPage),
+                  'Memuat profesi tersimpan...',
+                ),
               },
               {
                 path: ROUTES.APP_HISTORY,
-                element: <FoundationRouteShell frameCode="U16" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.AnalysisHistoryPage),
+                  'Memuat riwayat analisis...',
+                ),
               },
               {
                 path: ROUTES.APP_PROFILE,
-                element: <FoundationRouteShell frameCode="U17" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.MyProfilePage),
+                  'Memuat profil pengguna...',
+                ),
               },
               {
                 path: ROUTES.APP_AI_ASSISTANT,
-                element: <FoundationRouteShell frameCode="U18" />,
+                element: lazyRoute(
+                  () => import('@/features/user').then((m) => m.AiAssistantPage),
+                  'Memuat asisten karier...',
+                ),
               },
             ],
           },
@@ -223,47 +310,81 @@ export const appRouter = createBrowserRouter([
               },
               {
                 path: ROUTES.ADMIN_ROADMAP_NEW,
-                element: <FoundationRouteShell frameCode="A11" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.RoadmapFormPage),
+                  'Memuat form roadmap...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_ROADMAP_EDIT,
-                element: <FoundationRouteShell frameCode="A11" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.RoadmapFormPage),
+                  'Memuat edit roadmap...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_LEARNING_RESOURCES,
-                element: <FoundationRouteShell frameCode="A12" />,
+                element: lazyRoute(
+                  () =>
+                    import('@/features/admin').then((m) => m.LearningResourcesPage),
+                  'Memuat panduan dan sumber belajar...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_SOURCES,
-                element: <FoundationRouteShell frameCode="A13" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.DataSourcesPage),
+                  'Memuat sumber dan verifikasi...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_REVIEW,
-                element: <FoundationRouteShell frameCode="A14" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.ContentReviewPage),
+                  'Memuat antrean review konten...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_USERS,
-                element: <FoundationRouteShell frameCode="A15" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.AdminUsersPage),
+                  'Memuat daftar pengguna...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_AUDIT,
-                element: <FoundationRouteShell frameCode="A16" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.AuditLogsPage),
+                  'Memuat audit log...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_IMPORT,
-                element: <FoundationRouteShell frameCode="A17" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.BulkImportPage),
+                  'Memuat import data...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_IMPORT_PREVIEW,
-                element: <FoundationRouteShell frameCode="A18" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.ImportPreviewPage),
+                  'Memuat pratinjau import...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_IMPORT_RESULT,
-                element: <FoundationRouteShell frameCode="A19" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.ImportResultPage),
+                  'Memuat hasil import...',
+                ),
               },
               {
                 path: ROUTES.ADMIN_IMPORT_HISTORY,
-                element: <FoundationRouteShell frameCode="A20" />,
+                element: lazyRoute(
+                  () => import('@/features/admin').then((m) => m.ImportHistoryPage),
+                  'Memuat riwayat import...',
+                ),
               },
             ],
           },
