@@ -32,3 +32,26 @@ export interface OccupationGroupDto {
   description: string | null
   publication_status?: PublicationStatus
 }
+
+export interface AdminCategoryPayload {
+  code: string
+  name: string
+  description?: string | null
+  publication_status?: PublicationStatus
+}
+
+export interface AdminSubcategoryPayload {
+  category_id: OpaqueId
+  code: string
+  name: string
+  description?: string | null
+  publication_status?: PublicationStatus
+}
+
+export interface AdminOccupationGroupPayload {
+  subcategory_id: OpaqueId
+  code: string
+  name: string
+  description?: string | null
+  publication_status?: PublicationStatus
+}

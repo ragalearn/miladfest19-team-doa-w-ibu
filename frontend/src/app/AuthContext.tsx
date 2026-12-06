@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { authApi, setUnauthorizedListener } from '@/api'
+import { ApiClientError, authApi, setUnauthorizedListener } from '@/api'
 import {
   clearAuthToken,
   getAuthToken,
@@ -22,6 +22,13 @@ import type {
 import { AuthContext, type AuthContextValue, type AuthStatus } from './useAuth'
 
 const DEV_PREVIEW_TOKEN_PREFIX = 'dev_preview_'
+
+function unwrapMeUser(payload: AuthUser | { user: AuthUser }): AuthUser {
+  if (payload && typeof payload === 'object' && 'user' in payload) {
+    return payload.user
+  }
+  return payload
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>(() => {
@@ -94,8 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('loading')
     try {
       const response = await authApi.getMe()
-      applyAuthenticatedState(response.data, undefined, false)
-      return response.data
+      const resolvedUser = unwrapMeUser(response.data)
+      applyAuthenticatedState(resolvedUser, undefined, false)
+      return resolvedUser
     } catch {
       applyGuestState()
       return null
@@ -116,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .getMe(controller.signal)
       .then((response) => {
-        applyAuthenticatedState(response.data, undefined, false)
+        applyAuthenticatedState(unwrapMeUser(response.data), undefined, false)
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -130,7 +138,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (payload: LoginRequest): Promise<AuthUser> => {
       const response = await authApi.login(payload)
-      applyAuthenticatedState(response.data.user, response.data.token, false)
+      const resolvedToken = response.data.access_token ?? response.data.token
+      if (!resolvedToken) {
+        throw new ApiClientError({
+          kind: 'unexpected',
+          status: null,
+          message: 'Token autentikasi tidak diterima dari server.',
+          errors: {},
+          request_id: response.request_id,
+        })
+      }
+      applyAuthenticatedState(response.data.user, resolvedToken, false)
       return response.data.user
     },
     [applyAuthenticatedState],
@@ -139,8 +157,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (payload: RegisterRequest): Promise<AuthUser> => {
       const response = await authApi.register(payload)
-      if (response.data.token) {
-        applyAuthenticatedState(response.data.user, response.data.token, false)
+      const resolvedToken = response.data.access_token ?? response.data.token
+      if (resolvedToken) {
+        applyAuthenticatedState(response.data.user, resolvedToken, false)
       }
       return response.data.user
     },

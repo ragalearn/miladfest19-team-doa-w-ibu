@@ -30,6 +30,8 @@ export const authApi = {
   },
 
   getMe(signal?: AbortSignal) {
-    return apiClient.get<AuthUser>(API_ENDPOINTS.AUTH.ME, { signal })
+    return apiClient.get<AuthUser | { user: AuthUser }>(API_ENDPOINTS.AUTH.ME, {
+      signal,
+    })
   },
 } as const
