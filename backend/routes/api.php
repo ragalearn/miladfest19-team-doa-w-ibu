@@ -228,6 +228,40 @@ Route::middleware([
     Route::put('/occupation-workplace-mappings/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'update'])->name('admin.occupation-workplace-mappings.update');
     Route::delete('/occupation-workplace-mappings/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'destroy'])->name('admin.occupation-workplace-mappings.destroy');
 
+    // DOC-04 canonical aliases (keep /admin/master-data for backward compatibility)
+    // Categories
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('admin.categories.canonical.index');
+    Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('admin.categories.canonical.show');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('admin.categories.canonical.store');
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('admin.categories.canonical.update');
+    Route::post('/categories/{category}/archive', [AdminReviewController::class, 'archiveCategory'])->name('admin.categories.canonical.archive');
+
+    // Subcategories
+    Route::get('/subcategories', [AdminSubcategoryController::class, 'index'])->name('admin.subcategories.canonical.index');
+    Route::get('/subcategories/{subcategory}', [AdminSubcategoryController::class, 'show'])->name('admin.subcategories.canonical.show');
+    Route::post('/subcategories', [AdminSubcategoryController::class, 'store'])->name('admin.subcategories.canonical.store');
+    Route::put('/subcategories/{subcategory}', [AdminSubcategoryController::class, 'update'])->name('admin.subcategories.canonical.update');
+
+    // Occupation Groups
+    Route::get('/occupation-groups', [AdminGroupController::class, 'index'])->name('admin.occupation-groups.canonical.index');
+    Route::get('/occupation-groups/{group}', [AdminGroupController::class, 'show'])->name('admin.occupation-groups.canonical.show');
+    Route::post('/occupation-groups', [AdminGroupController::class, 'store'])->name('admin.occupation-groups.canonical.store');
+    Route::put('/occupation-groups/{group}', [AdminGroupController::class, 'update'])->name('admin.occupation-groups.canonical.update');
+
+    // Occupations
+    Route::get('/occupations', [AdminOccupationController::class, 'index'])->name('admin.occupations.canonical.index');
+    Route::get('/occupations/{occupation}', [AdminOccupationController::class, 'show'])->name('admin.occupations.canonical.show');
+    Route::post('/occupations', [AdminOccupationController::class, 'store'])->name('admin.occupations.canonical.store');
+    Route::put('/occupations/{occupation}', [AdminOccupationController::class, 'update'])->name('admin.occupations.canonical.update');
+    Route::post('/occupations/{occupation}/archive', [AdminReviewController::class, 'archiveOccupation'])->name('admin.occupations.canonical.archive');
+
+    // Skills
+    Route::get('/skills', [AdminSkillController::class, 'index'])->name('admin.skills.canonical.index');
+    Route::get('/skills/{skill}', [AdminSkillController::class, 'show'])->name('admin.skills.canonical.show');
+    Route::post('/skills', [AdminSkillController::class, 'store'])->name('admin.skills.canonical.store');
+    Route::put('/skills/{skill}', [AdminSkillController::class, 'update'])->name('admin.skills.canonical.update');
+    Route::delete('/skills/{skill}', [AdminSkillController::class, 'destroy'])->name('admin.skills.canonical.destroy');
+
 });
 
 // BE-02 Career Intelligence routes (unique endpoints; BE-01 owns profile/education/experience)

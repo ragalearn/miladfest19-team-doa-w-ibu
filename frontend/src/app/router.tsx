@@ -24,12 +24,6 @@ import { LoginPage } from '@/features/public/LoginPage'
 import { ProfessionDetailPage } from '@/features/public/ProfessionDetailPage'
 import { ProfessionDirectoryPage } from '@/features/public/ProfessionDirectoryPage'
 import { RegisterPage } from '@/features/public/RegisterPage'
-import { FieldExplorerPage } from '@/features/public/FieldExplorerPage'
-import { LandingPage } from '@/features/public/LandingPage'
-import { LoginPage } from '@/features/public/LoginPage'
-import { ProfessionDetailPage } from '@/features/public/ProfessionDetailPage'
-import { ProfessionDirectoryPage } from '@/features/public/ProfessionDirectoryPage'
-import { RegisterPage } from '@/features/public/RegisterPage'
 import {
   AiAssistantPage,
   AnalysisHistoryPage,
