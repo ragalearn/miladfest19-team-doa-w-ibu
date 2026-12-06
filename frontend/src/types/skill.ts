@@ -12,11 +12,28 @@ export type SkillGapStatus =
 
 export interface SkillDto {
   id: OpaqueId
-  code: string
+  code: string | null
   name: string
   category: string | null
   description: string | null
   level_framework_ref?: string | null
+  publication_status?: PublicationStatus
+}
+
+export interface AdminSkillListQuery {
+  search?: string
+  category?: string
+  status?: PublicationStatus
+  page?: number
+  per_page?: number
+}
+
+export interface AdminSkillFormPayload {
+  code: string
+  name: string
+  category: string | null
+  description: string | null
+  level_framework_ref: string | null
   publication_status?: PublicationStatus
 }
 

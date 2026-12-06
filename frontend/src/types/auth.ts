@@ -8,7 +8,7 @@ export interface AuthUser {
   display_name: string
   email: string
   role: UserRole
-  status: AccountStatus
+  status?: AccountStatus
   onboarding_completed?: boolean
 }
 
@@ -19,7 +19,8 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  token: string
+  token?: string
+  access_token?: string
   token_type?: string
   expires_at?: string | null
   user: AuthUser
@@ -34,6 +35,7 @@ export interface RegisterRequest {
 
 export interface RegisterResponse {
   token?: string
+  access_token?: string
   token_type?: string
   user: AuthUser
 }

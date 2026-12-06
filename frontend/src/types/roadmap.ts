@@ -37,10 +37,34 @@ export interface UserRoadmapDto {
 export interface AdminRoadmapDto {
   id: OpaqueId
   occupation_id: OpaqueId
-  occupation_name?: string
+  occupation_name?: string | null
+  occupation?: {
+    id: OpaqueId
+    code?: string | null
+    name: string
+  } | null
   title: string
   description: string | null
-  version: string
-  stages_count: number
-  publication_status: PublicationStatus
+  version?: string | null
+  stages_count?: number | null
+  stages?: Array<{ id: OpaqueId }>
+  source_name?: string | null
+  publication_status: PublicationStatus | string
+}
+
+export interface AdminRoadmapListQuery {
+  search?: string
+  occupation_id?: OpaqueId
+  status?: string
+  page?: number
+  per_page?: number
+}
+
+export interface AdminRoadmapFormPayload {
+  occupation_id: OpaqueId
+  title: string
+  description?: string | null
+  version?: string | null
+  source_name?: string | null
+  publication_status?: PublicationStatus
 }

@@ -1,4 +1,4 @@
-﻿import { motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiClientError, normalizeUnknownError, publicApi } from '@/api'
