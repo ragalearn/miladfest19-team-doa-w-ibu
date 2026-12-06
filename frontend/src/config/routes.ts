@@ -1,3 +1,5 @@
+import type { UserRole } from '@/types/auth'
+
 export const ROUTES = {
   // P00 Design System Board (Developer only)
   DESIGN_BOARD: '/_design',
@@ -79,6 +81,31 @@ export const buildPath = {
   adminImportResult: (batchId: string | number) =>
     `/admin/import/${encodeURIComponent(String(batchId))}/hasil`,
 } as const
+
+export function resolvePostAuthPath(
+  role: UserRole,
+  state?: unknown,
+): string {
+  const candidate =
+    state && typeof state === 'object' && 'from' in state
+      ? (state as { from?: unknown }).from
+      : undefined
+
+  if (
+    typeof candidate === 'string' &&
+    candidate.startsWith('/') &&
+    !candidate.startsWith('//')
+  ) {
+    if (role === 'admin' && candidate.startsWith(ROUTES.ADMIN_HOME)) {
+      return candidate
+    }
+    if (role === 'user' && candidate.startsWith(ROUTES.APP_HOME)) {
+      return candidate
+    }
+  }
+
+  return role === 'admin' ? ROUTES.ADMIN_HOME : ROUTES.APP_HOME
+}
 
 export type RouteArea = 'dev' | 'public' | 'user' | 'admin'
 export type FrameOwner = 'FE-01' | 'FE-02'

@@ -1,0 +1,954 @@
+CAREERPATH
+TECHNICALBLUEPRINT
+ARSITEKTUR SISTEM • FRONTEND • BACKEND • DATABASE • API • INTEGRASI
+TUJUAN DOKUMEN
+Menjadi satu acuan teknis bagi empat anggota tim dan AI coding assistant untuk mengimplementasikan CareerPath dengan React + TypeScript + Tailwind CSS serta PHP 8.5 + Laravel 13 + MySQL, dengan seluruh 46 frame sebagai target fungsional.
+Discover More Careers. Discover Your Potential. Build Your Future.
+KONTROL DOKUMEN
+KETERANGAN
+ID dokumen
+DOC-03
+Versi
+1.0 — Draft untuk Project Lead Review
+Tanggal penyusunan
+4 Desember 2026
+Produk
+CareerPath — Intelligent Career Exploration, Matching & Development Platform
+Cakupan
+Satu SPA frontend + satu Laravel REST API + MySQL; Public, User, Admin; seluruh 46 frame
+Pengguna
+Anggota 1 (FE-01), Anggota 2 (FE-02), Anggota 3 (BE-01), Anggota 4 (BE-02), AI coding assistant
+Status
+DRAFT — BELUM DISETUJUI SEBAGAI BASELINE FINAL
+Dokumen ini menjelaskan rancangan teknis konseptual dan aturan integrasi. Dokumen ini bukan izin untuk melakukan coding, membuat database produk, atau membangun prototype sebelum waktu resmi Hackathon.
+DAFTAR ISI
+1. Tujuan, cakupan, dan sumber kebenaran
+2. Keputusan arsitektur dan prinsip desain sistem
+3. Arsitektur tingkat tinggi dan alur request
+4. Struktur repository dan lingkungan pengembangan
+5. Arsitektur frontend
+6. Arsitektur backend Laravel
+7. Rancangan domain dan database
+8. ERD konseptual dan aturan relasi
+9. Autentikasi, role, dan otorisasi
+10. API architecture dan integrasi frontend-backend
+11. Alur teknis utama
+12. Admin governance dan Excel Import
+13. AI Assistant dan integrasi provider
+14. Keamanan, privasi, dan keandalan
+15. Logging, audit, testing, dan observability
+16. Strategi kerja paralel empat anggota
+17. Deployment, demo, dan konfigurasi lingkungan
+18. Keputusan terbuka, risiko, dan mitigasi
+19. Checklist technical readiness dan approval
+PENTING
+DOC-03 tidak menggantikan DOC-01 (kebutuhan produk) atau DOC-02 (desain). Jika detail teknis berdampak pada kebutuhan, interaksi, data, atau akses, perubahan harus dicatat dan disetujui Project Lead sebelum diterapkan.
+1. TUJUAN, CAKUPAN, DAN SUMBER KEBENARAN
+DOC-03 menerjemahkan kebutuhan CareerPath dan Design Specification menjadi rancangan sistem yang dapat diimplementasikan secara paralel oleh dua frontend developer dan dua backend developer. Tujuan utamanya adalah menjaga kontrak teknis tunggal agar setiap AI coding assistant menghasilkan kode yang kompatibel dengan pekerjaan anggota lain.
+1.1 Cakupan teknis
+Satu aplikasi frontend React + TypeScript + Tailwind CSS dengan route Public, User, Admin, serta route referensi P00 Design System.
+Satu backend Laravel 13 berbasis PHP 8.5 dengan arsitektur modular monolith dan REST API JSON.
+Satu database MySQL sebagai sumber data utama dan transaksi aplikasi.
+Autentikasi dan kontrol akses melalui Laravel Sanctum; detail mode token/session harus dikunci sebelum integrasi.
+Seluruh domain CareerPath yang dibutuhkan oleh 46 frame: katalog, eksplorasi, matching, readiness, skill gap, pendidikan, pengembangan skill, workplace, roadmap, saved, history, AI, admin, governance, import, dan audit.
+Kontrak integrasi, ownership modul, standar error, keamanan, pengujian, dan prosedur code freeze.
+1.2 Sumber dokumen dan prioritas
+Sumber
+Dipakai untuk
+Ketentuan
+Dokumen Master CareerPath V3.0
+Identitas produk, business rules, role, domain data, API konseptual, security, data governance.
+Jaga keputusan produk terkunci; jangan menambah scope sendiri.
+DOC-01 Hackathon PRD v1.0
+Target 46 frame fungsional, penerimaan, stack aktual, pembagian 4 anggota, aturan kompetisi.
+Acuan utama kebutuhan hackathon.
+DOC-02 Design Specification v1.0
+Pola layout, route usulan, design-to-code, UI state dan 46 frame.
+Acuan implementasi tampilan dan perilaku.
+MASTER_PROMPT_UI_CareerPath.md
+Detail spesifikasi frame, pola API/mock, fase/gate dan QA.
+Gunakan sebagai sumber pendukung DOC-02.
+Keputusan Project Lead dan pengumuman panitia terbaru
+Stack aktual, 2 FE + 2 BE, 24-hour on-site, code freeze.
+Keputusan terbaru yang telah dikonfirmasi mengungguli asumsi lama.
+1.3 Aturan konflik dokumen
+HENTIKAN TASK YANG TERDAMPAK
+Jika menemukan konflik pada schema, endpoint, role, field, desain, atau business rule, AI tidak boleh memilih sendiri. Catat sumber yang bertentangan, dampak ke pekerjaan lain, opsi penyelesaian, dan minta keputusan Project Lead/owner domain.
+2. KEPUTUSAN ARSITEKTUR DAN PRINSIP DESAIN SISTEM
+ID
+Keputusan
+Status
+TA-01
+Frontend React + TypeScript + Tailwind CSS; SPA responsive.
+Acuan proyek
+TA-02
+Backend PHP 8.5 + Laravel 13 + REST API.
+Informasi implementasi tim
+TA-03
+Database MySQL; Eloquent ORM.
+Informasi implementasi tim
+TA-04
+Laravel Sanctum untuk autentikasi; mode token atau cookie/session harus konsisten.
+Teknologi dipilih; detail mode perlu verifikasi
+TA-05
+Modular monolith: satu backend, domain dipisah secara logis; bukan microservices.
+Rekomendasi arsitektur
+TA-06
+Backend sumber kebenaran untuk auth, role, matching, skill gap, publication, ownership.
+Aturan wajib
+TA-07
+Frontend mengambil data melalui API client terpusat; tidak membuat query database langsung.
+Aturan wajib
+TA-08
+Semua hasil matching/analisis menyimpan snapshot dan versi aturan; hasil historis tidak ditimpa.
+Aturan produk
+TA-09
+Hanya master data Published tersedia bagi Guest dan proses analisis baru.
+Aturan produk
+TA-10
+API key, database credential, token rahasia, dan konfigurasi server tidak berada di frontend.
+Aturan keamanan
+TA-11
+Semua coding produk dimulai setelah countdown; dokumen ini hanya blueprint.
+Aturan kompetisi
+2.1 Prinsip desain
+Pemisahan tanggung jawab: UI menampilkan, API mengangkut data, domain service menjalankan aturan bisnis, database menyimpan state.
+Kontrak sebelum paralelisme: struktur payload, status code, schema, serta pemilik migration ditetapkan sebelum consumer dan producer dikerjakan bersamaan.
+Backend authoritative: client tidak menentukan score matching, status skill gap, publish status, ownership, atau permission.
+Fail safe: akses ditolak secara default; kegagalan AI/provider tidak boleh mengubah nilai domain atau merusak alur utama.
+Incremental delivery: tiap modul memiliki route, API, data, test, dan Definition of Done yang bisa diverifikasi.
+3. ARSITEKTUR TINGKAT TINGGI DAN ALUR REQUEST
+Gambar 1. Konteks sistem CareerPath. Diagram menunjukkan browser → frontend SPA → REST API Laravel → MySQL. AI provider bersifat opsional dan diakses dari backend melalui adapter.
+3.1 Alur request standar
+Urutan
+Komponen
+Tanggung jawab
+1
+React page/component
+Mengumpulkan input dan meminta service frontend; tidak menghitung business rule.
+2
+Frontend API client
+Menyisipkan base URL, auth header sesuai strategi, serialisasi request, parsing response/error.
+3
+Laravel route + middleware
+Memetakan endpoint, autentikasi, role/permission dan throttling bila diperlukan.
+4
+Form Request / Validator
+Memvalidasi bentuk dan nilai input di server.
+5
+Controller
+Mengatur request/response; tipis, tidak menampung business logic kompleks.
+6
+Domain Service / Action
+Menjalankan aturan bisnis matching, skill gap, publish, import, roadmap.
+7
+Eloquent + MySQL
+Membaca/menulis data; memakai transaction untuk operasi multi-tabel.
+8
+Resource / JSON response
+Mengembalikan DTO/API contract yang konsisten untuk frontend.
+3.2 Batas tanggung jawab sistem
+Frontend
+Backend
+Route UI, layout, form, local UI state, loading/error/empty/success, formatting data, role-aware navigation.
+Authentication, authorization, ownership, input validation, publication filtering, business calculation, database transactions, API response.
+Menampilkan score/label dan alasan sebagaimana diterima dari API.
+Menghitung relevansi dan skill gap berdasarkan data serta aturan versi tertentu.
+Menyediakan konfirmasi, pesan validasi, dan pengalaman pengguna.
+Menolak request ilegal, data yang tidak valid, akses lintas akun, dan perubahan yang tidak diizinkan.
+Tidak menyimpan API secret atau source of truth domain.
+Menyimpan secret dalam environment backend; menjaga snapshot, audit dan status publikasi.
+4. STRUKTUR REPOSITORY DAN LINGKUNGAN PENGEMBANGAN
+Struktur berikut adalah rekomendasi untuk satu repository tim (monorepo) agar DOCS, frontend, backend, dan prompt memiliki satu tempat rujukan. Jika repository kompetisi yang disediakan panitia memiliki struktur berbeda, jangan memaksakan restrukturisasi; catat penyelarasan sebelum coding.
+STRUKTUR USULAN
+careerpath-hackathon/├── docs/  (DOC-00 s.d. DOC-09, keputusan, diagram)├── prompts/  (master, role, task, debug, review)├── frontend/  (React + TypeScript + Tailwind)├── backend/  (Laravel 13)├── README.md└── .gitignore
+4.1 Konvensi repository
+Elemen
+Aturan
+main
+Hanya kode yang sudah lolos review integrasi/smoke test; digunakan sebagai baseline demo.
+frontend/fe-01
+Pekerjaan frontend Anggota 1.
+frontend/fe-02
+Pekerjaan frontend Anggota 2.
+backend/be-01
+Pekerjaan backend Anggota 3.
+backend/be-02
+Pekerjaan backend Anggota 4.
+docs/
+Versi PRD, Design Specification, Technical Blueprint, API Contract, decision log.
+prompts/
+Master Prompt, Role Prompt, Task Prompt, Debug/Review Prompt.
+Pull Request / merge
+Wajib menyebut task ID, dokumen versi, file terdampak, test, dan reviewer.
+4.2 Konvensi environment
+Frontend menggunakan environment variable untuk API base URL; jangan menanam URL localhost ke banyak komponen.
+Backend menggunakan `.env` untuk koneksi MySQL, APP_KEY, Sanctum, mail/AI provider, dan storage; `.env` tidak boleh di-commit.
+Commit `.env.example` tanpa secret. Setiap anggota menggunakan nilai lokal yang disepakati.
+Simpan contoh data melalui seeder/factory setelah countdown resmi; bedakan data demonstrasi dari fakta terverifikasi.
+Sediakan README dengan versi PHP, Composer, Node/package manager, perintah setup, migration, seeding, test, dan run server yang sudah diverifikasi di perangkat tim.
+CATATAN PORT
+Port pengembangan, domain frontend, API base URL, CORS origin, dan database name belum dikunci dalam dokumen sumber. Jika memakai konfigurasi Vite/Laravel lokal yang umum, tetapkan nilai aktual oleh FE-01 dan BE-01 sebelum implementasi lalu catat di DOC-04/README.
+5. ARSITEKTUR FRONTEND
+5.1 Prinsip struktur
+Frontend dibangun berbasis fitur (feature-oriented). Komponen visual bersama berada di shared UI; setiap fitur memiliki halaman, komponen lokal, service/API binding, tipe, dan validasi yang terkait. Hindari satu file besar untuk seluruh route atau seluruh request.
+STRUKTUR FRONTEND USULAN
+frontend/src/├── app/          router, providers, guards├── layouts/      PublicLayout, UserLayout, AdminLayout├── components/ui/ button, form, table, dialog, state├── features/     auth, profile, occupations, exploration, matching, admin, import, roadmap, ...├── api/          client, endpoints, error mapper├── types/        DTO/domain types├── config/       skill levels, labels, route config└── lib/          utilities
+5.2 Route dan layout
+Area
+Layout
+Guard
+Catatan
+Public P01–P07
+PublicLayout
+Tidak perlu login
+Landing, kategori, direktori, detail, login, register.
+User U01–U18
+UserLayout
+Authenticated + role user
+User hanya mengakses resource miliknya sendiri.
+Admin A01–A20
+AdminLayout
+Authenticated + admin permission
+Menu frontend bukan pengganti authorization backend.
+P00 Design System
+Dev-only DesignSystemLayout/page
+Development/review access
+Komponen/state board; tidak perlu endpoint bisnis.
+5.3 API client dan data flow
+Gunakan satu HTTP client terpusat dengan base URL dari environment.
+Kelompokkan fungsi pemanggil endpoint per domain (auth, occupations, profile, matching, admin, import).
+Gunakan TypeScript types untuk request dan response yang berasal dari DOC-04. Hindari `any` tanpa alasan tertulis.
+Petakan status HTTP dan bentuk `errors` ke komponen form serta ErrorState.
+Jangan mengimplementasikan matching score, gap status, publication decision, atau ownership check di React.
+Cache UI/local state tidak boleh dianggap sebagai sumber data final; setelah mutation, refresh atau update state berdasarkan response backend.
+5.4 Role guard
+Kondisi
+Perilaku frontend
+Perlindungan backend
+Guest buka Public
+Diizinkan
+GET public hanya mengembalikan Published.
+Guest buka User
+Redirect ke login / Unauthorized
+401 Unauthorized.
+User buka Admin
+Tampilkan Unauthorized/redirect aman
+403 Forbidden.
+User meminta resource user lain
+Tidak menampilkan navigasi resource lain
+403/404 sesuai kebijakan; cek ownership di server.
+Admin melakukan aksi
+Tampilkan kontrol sesuai permission
+Validasi role/permission setiap endpoint.
+6. ARSITEKTUR BACKEND LARAVEL
+6.1 Gaya arsitektur
+Gunakan modular monolith: satu aplikasi Laravel, satu deployment API, satu database utama, dengan batas domain logis. Tidak perlu membuat microservices atau komunikasi antarservice jaringan selama hackathon. Controller harus tipis; business rule ditempatkan pada service/action yang dapat diuji.
+KOMPATIBILITAS DENGAN REPOSITORY YANG ADA
+Sebelum membuat struktur baru, BE-01 wajib memeriksa struktur backend yang sah untuk hackathon. Pertahankan konvensi yang sudah disetujui dan tidak melanggar aturan kompetisi. Jangan melakukan refactor besar hanya agar struktur tampak ideal.
+6.2 Batas modul backend
+Modul/domain
+Tanggung jawab utama
+Owner utama
+Auth & Access
+Register, login, logout, token/session, role, policy, ownership.
+BE-01
+Profile
+Profil dasar, education, skill, experience, interest, work preferences.
+BE-02; schema BE-01 koordinasi
+Career Taxonomy
+Category, subcategory, occupation group.
+BE-01
+Occupation Catalog
+Occupation detail, search, requirements, published filtering.
+BE-01
+Skill & Education Master
+Skills, skill levels/config, education programs, occupation mapping.
+BE-01 + BE-02
+Workplace Mapping
+Industry, workplace type, occupation-workplace relation.
+BE-01
+Exploration
+Preference, hierarchical filters, session, result snapshot tanpa score.
+BE-02
+Matching & Readiness
+Candidate selection, relevance, explanations, mandatory checks, algorithm version.
+BE-02
+Skill Gap & Development
+Current/target skill, status, priority, guides, resources.
+BE-02
+Roadmap / Saved / History
+Personal roadmap, progress, saved careers, immutable history.
+BE-02
+Admin Governance
+CRUD, review, publish, archive, verification, publication history, audit.
+BE-01
+Excel Import
+Upload, validate, preview, staging, transaction commit, report.
+BE-01 + BE-02 data mapping
+AI Gateway
+Context builder, adapter, provider integration, fallback, chat persistence.
+BE-02
+6.3 Konvensi backend
+Route file mengelompokkan endpoint berdasarkan public, auth, user, dan admin; middleware digunakan pada grup route.
+Form Request/validator menangani validasi payload dan parameter; jangan hanya mengandalkan validasi frontend.
+Controller memanggil Service/Action; response distandardisasi melalui Resource/response helper.
+Eloquent Model menyatakan relasi dan cast; hindari query kompleks berulang dalam controller.
+Authorization memakai middleware, Gate/Policy atau pendekatan setara yang konsisten; setiap resource privat dicek kepemilikannya.
+Gunakan DB transaction untuk operasi yang membuat atau mengubah beberapa tabel sebagai satu kesatuan.
+Jangan mengubah data histori/snapshot hasil analisis secara diam-diam.
+7. RANCANGAN DOMAIN DAN DATABASE
+Rancangan berikut adalah logical data model untuk menyatukan domain dalam DOC-01 dan Dokumen Master V3.0. Ini belum menjadi DDL final. Nama tabel/kolom, tipe data, index, constraint, FK, dan migration order harus diverifikasi oleh BE-01/BE-02 serta disepakati sebelum implementasi.
+7.1 Kelompok tabel
+Kelompok
+Tabel konseptual
+Isi utama
+Identity
+users, personal_access_tokens (Sanctum bila token mode)
+Akun, email, password hash, role/status, token.
+User profile
+user_profiles, user_educations, user_skills, user_experiences, user_interests, user_work_preferences
+Informasi dasar, pendidikan, skill & level, pengalaman, minat, preferensi.
+Taxonomy
+occupation_categories, occupation_subcategories, occupation_groups
+Hierarki kategori → subkategori → kelompok profesi.
+Occupation catalog
+occupations, occupation_skills, occupation_educations
+Profil profesi, syarat/skill target, tipe kebutuhan dan sumber.
+Education
+education_programs, occupation_educations
+Program/jenjang pendidikan dan relasi Formal/Relevant/Alternative.
+Workplace
+industries, workplace_types, occupation_workplaces
+Industri, jenis tempat kerja, keterkaitan dan alasan relevansi.
+Skill development
+skill_categories (bila digunakan), skills, skill_development_guides, learning_resources
+Master skill, framework level, tujuan belajar, latihan/proyek dan sumber.
+Roadmap
+career_roadmaps, roadmap_stages, roadmap_stage_skills, roadmap_stage_resources, user_roadmaps, roadmap_progress
+Template profesi, urutan tahap, skill/resource terkait, roadmap personal dan status.
+Exploration
+career_exploration_sessions, career_exploration_results
+Input filter/preferensi dan hasil eksplorasi tanpa skor personal.
+Matching
+career_matching_runs, career_matching_results, analysis_snapshots
+Snapshot input, algorithm version, hasil profesi, explanation payload.
+Skill gap/readiness
+skill_gap_analyses, skill_gap_results, readiness_analyses (bila dipersistenkan)
+Perbandingan skill, status dan mandatory requirement.
+User activity
+saved_careers, analysis_history (atau view dari runs)
+Profesi tersimpan dan referensi ke histori analisis.
+Governance
+data_sources, verification_records, content_reviews, publication_history, audit_logs
+Sumber, verifikasi, review, status publikasi, audit.
+Import
+import_batches, import_batch_sheets, import_validation_errors, import_staging_records
+File import, hasil validasi, staging, commit dan laporan.
+AI
+ai_conversations, ai_messages
+Percakapan dan pesan sesuai retensi yang disepakati.
+7.2 Identitas dan profil pengguna
+Tabel
+Field inti konseptual
+Relasi / catatan
+users
+id, name/display_name, email, password, role/status, timestamps
+Satu user memiliki satu profil; banyak skill, experience, history, saved career, roadmap.
+user_profiles
+user_id, education_status, field_of_study, age_range nullable, location nullable
+Data opsional boleh NULL; hindari NIK/data sensitif.
+user_educations
+user_id, education_level, field/program, institution nullable, qualification nullable
+Pisahkan pendidikan bila lebih dari satu.
+user_skills
+user_id, skill_id, current_level nullable, source_type
+Unique (user_id, skill_id); NULL=Unknown; 0=belum memiliki bila skala mengizinkan.
+user_experiences
+user_id, type, title, description, started_at/ended_at nullable
+Pekerjaan, magang, proyek, praktik, organisasi.
+user_interests
+user_id, category_id/occupation_id, notes nullable
+Minat sebagai sinyal, bukan pembatas mutlak.
+user_work_preferences
+user_id, preference_code
+Multi-select; mendukung nilai Belum Tahu.
+7.3 Master data profesi dan relasi
+Tabel
+Field inti konseptual
+Aturan
+occupation_categories
+id, code, name, description, publication_status
+Master kategori; hanya Published tampil ke Guest.
+occupation_subcategories
+id, category_id, code, name, status
+Child selalu milik category yang valid.
+occupation_groups
+id, subcategory_id, code, name, status
+Hierarki berjenjang.
+occupations
+id, group_id, code, slug, name, summary, description, activities, responsibilities, status
+Satu profesi satu taxonomy parent sesuai data.
+skills
+id, code, name, category/description, level_framework_ref
+Nama skill dinormalisasi; cegah duplikasi.
+occupation_skills
+occupation_id, skill_id, requirement_type, target_level, priority, rationale, source_id
+`Required` dan `Recommended` dibedakan.
+education_programs
+id, code, level, field, program_name, description
+Hanya data dengan sumber layak yang dipresentasikan.
+occupation_educations
+occupation_id, education_program_id, relationship_type, is_mandatory, rationale, source_id
+Formal/Relevant/Alternative; wajib vs disarankan jelas.
+industries / workplace_types
+id, code, name, description
+Bukan lowongan atau status rekrutmen.
+occupation_workplaces
+occupation_id, workplace_type_id, relevance_reason, activity_example, source_id
+Many-to-many.
+7.4 Skill development dan roadmap
+`skill_development_guides` menghubungkan skill dengan development objective, target level, suggested activity, practice task, project/study case, sequence, dan sumber terkait.
+`learning_resources` menyimpan resource name/type/provider/URL, related skill/stage, dan source. Resource adalah referensi informatif, bukan produk jual beli.
+`career_roadmaps` merupakan template referensi per profesi; `roadmap_stages` menyimpan urutan, tujuan, skill, aksi, dan sumber.
+`user_roadmaps` menyimpan instans personal; `roadmap_progress` menyimpan status per stage: Belum Dimulai, Sedang Berjalan, Selesai.
+User hanya mengubah progres roadmap personal, tidak mengubah template master. Estimasi waktu hanya ditampilkan bila ada dasar yang jelas.
+7.5 Analisis, hasil, dan snapshot
+Tabel
+Tujuan
+Aturan konsistensi
+career_exploration_sessions
+Snapshot input preferensi, filter dan waktu eksplorasi.
+Hasil eksplorasi tidak memiliki score personal.
+career_exploration_results
+Profesi yang dihasilkan satu sesi.
+Referensi ke occupation dan urutan hasil.
+career_matching_runs
+Satu eksekusi matching; simpan input snapshot dan algorithm_version.
+Setiap perbarui analisis membuat run baru.
+career_matching_results
+Rekomendasi occupation, relevance label/score bila disetujui, reasons, supporting skills, gaps, requirement status.
+Hasil lama tidak ditimpa; maksimal lima hasil utama pada UI bukan pembatas kandidat backend.
+skill_gap_analyses / results
+Perbandingan current level dan target level per skill.
+Status ditentukan backend; NULL berbeda dengan 0.
+analysis_snapshots
+Data yang diperlukan untuk mereproduksi hasil saat dibuat.
+Append-only/immutable sesuai keputusan produk.
+saved_careers
+User menyimpan profesi.
+Unique user + occupation; hanya pemilik dapat mengelola.
+8. ERD KONSEPTUAL DAN ATURAN RELASI
+Gambar 2. ERD domain-level yang disederhanakan. Diagram menampilkan hubungan inti pengguna, katalog profesi, skill, hasil matching, skill gap dan roadmap. Governance, import, pendidikan, workplace, sumber serta AI dijelaskan pada tabel domain karena diagram penuh akan terlalu padat.
+8.1 Relasi inti
+Relasi
+Kardinalitas konseptual
+Catatan
+Category → Subcategory
+1 : N
+Perubahan parent filter di frontend mengosongkan pilihan child yang tidak lagi valid.
+Subcategory → Occupation Group → Occupation
+1 : N bertingkat
+Hierarki tidak boleh diputus; validasi parent dilakukan backend.
+Occupation ↔ Skill
+M : N melalui occupation_skills
+Simpan target level, requirement type, priority, rationale, source.
+Occupation ↔ Education
+M : N melalui occupation_educations
+Formal/Relevant/Alternative dan mandatory flag.
+Occupation ↔ Workplace Type
+M : N melalui occupation_workplaces
+Setiap relasi memiliki alasan relevansi bila tersedia.
+User ↔ Skill
+M : N melalui user_skills
+Satu record per user-skill; current_level nullable.
+User → Matching Run → Matching Result
+1 : N → 1 : N
+Run menyimpan snapshot input dan algorithm version.
+Matching Result / Occupation → Skill Gap
+1 : N sesuai model analisis
+Gap selalu berdasarkan profesi dan versi data yang dipakai.
+Roadmap Template → Stages
+1 : N
+Stage memiliki urutan, tujuan, skill, aktivitas, resource.
+User → User Roadmap → Progress
+1 : N → 1 : N
+Progress dimiliki user; template tidak diubah user.
+8.2 Aturan integritas data
+Gunakan primary key stabil dan unique code untuk master data yang direferensikan oleh import/relasi.
+Gunakan foreign key pada relasi yang memang berada dalam database yang sama dan stabil.
+Gunakan unique constraint untuk email, code master, (user_id, skill_id), serta relasi unik lain yang dibutuhkan.
+Pilih `DECIMAL`/integer sesuai skala final; jangan mengunci tipe level sebelum OD skala skill selesai.
+Simpan timestamp yang konsisten; snapshot hasil analisis tidak diperbarui setelah dibuat.
+Gunakan publication status Archived untuk master data yang tidak aktif; jangan menghapus record yang masih direferensikan histori tanpa kebijakan eksplisit.
+Jangan membuat tabel sertifikasi sebagai modul rutin; sertifikasi bukan input matching dan bukan faktor skor.
+9. AUTENTIKASI, ROLE, DAN OTORISASI
+9.1 Aktor dan hak akses
+Aktor
+Akses utama
+Pembatasan
+Guest
+Landing, category, occupation directory, public occupation detail.
+Hanya baca data Published; tidak dapat mengakses data personal.
+Registered User
+Profile, exploration, matching, readiness, skill gap, education, skill development, workplace, roadmap, saved, history, AI.
+Read/write hanya record miliknya; tidak dapat mengakses Admin.
+Admin
+Master data, content review/publication, users, audit, import, admin dashboard.
+Aksi sesuai role/permission; semua endpoint admin dilindungi backend.
+Curator (jika diputuskan)
+Kurasi/edit data konten dan submit review.
+Tidak otomatis memiliki permission publish atau user management.
+9.2 Sanctum mode
+Laravel Sanctum telah dipilih oleh tim. Namun DOC-01 menyatakan mode token/session ditetapkan Backend Lead. Jangan mencampur cookie-based SPA authentication dan personal access token dalam satu flow tanpa desain eksplisit.
+Opsi
+Karakteristik
+Keputusan yang harus dicatat
+Bearer personal access token
+Frontend mengirim Authorization: Bearer; token dibuat/dicabut backend.
+Storage, lifetime, revocation, CSRF/XSS posture, logout dan CORS.
+Stateful cookie/session
+Browser mengirim cookie ke domain API; memerlukan stateful domains, credentials dan CSRF flow.
+Domain, credentials CORS, CSRF bootstrap, cookie flags dan logout.
+DEFAULT YANG PERLU DIVERIFIKASI
+Keputusan kerja CareerPath sebelumnya pernah mengarah ke Sanctum Bearer Token dengan masa berlaku 7 hari dan penyimpanan token pada sessionStorage. Jadikan ini kandidat default hanya jika masih cocok dengan repository dan disetujui BE-01/Project Lead; jangan mengaktifkan mode cookie dan token secara bersamaan tanpa kebutuhan.
+9.3 Middleware, policy dan ownership
+Public routes tidak memerlukan login, tetapi query publik wajib memfilter publication_status = Published.
+Authenticated routes memerlukan Sanctum auth middleware dan role check yang sesuai.
+Admin routes wajib memeriksa Admin role/permission di backend walaupun menu sudah disembunyikan di frontend.
+Untuk setiap model milik user, query sebaiknya di-scope melalui authenticated user; jangan hanya menerima ID dari client lalu mencari global.
+User A tidak boleh membaca, memperbarui, atau menghapus profile, roadmap, saved career, analysis run, atau percakapan milik User B.
+Gunakan 401 untuk belum terautentikasi, 403 untuk tidak berwenang, 404 bila kebijakan tidak mengungkap keberadaan resource; standar final pada DOC-04.
+10. API ARCHITECTURE DAN INTEGRASI FRONTEND-BACKEND
+10.1 Konvensi API
+Elemen
+Konvensi usulan
+Prefix
+`/api`; versi path tambahan hanya bila diputuskan sebelum implementasi.
+Resource naming
+Plural nouns, konsisten: `/api/public/occupations`, `/api/me/profile`.
+HTTP methods
+GET read; POST create/action; PUT/PATCH update; DELETE remove (dengan policy).
+Content type
+JSON untuk request/response; multipart/form-data untuk upload Excel.
+Pagination
+Gunakan satu bentuk meta yang konsisten: current_page, per_page, total, last_page atau cursor yang disepakati.
+Filtering/search
+Gunakan query string; validasi filter dan batasi nilai yang diterima.
+Status codes
+200, 201, 204, 401, 403, 404, 409, 422, 429, 500 sesuai konteks.
+Request tracing
+Sediakan request_id/correlation ID untuk melacak error tanpa mengirim stack trace.
+Date/time
+Format ISO 8601 dengan timezone yang konsisten; tampilkan WIB di UI bila sesuai konteks lokal.
+10.2 Format response JSON
+SUCCESS RESPONSE
+{  "data": { "id": 123, "name": "Data Analyst" },  "message": "Data berhasil diambil",  "meta": {},  "request_id": "..."}
+VALIDATION ERROR
+{  "data": null,  "message": "Data yang dikirim tidak valid",  "errors": { "email": ["Email wajib diisi"] },  "request_id": "..."}
+Bentuk final, field wajib/opsional, pagination, status code, dan contoh payload akan didefinisikan secara lengkap dalam DOC-04 API Contract. Jangan menggunakan contoh di atas sebagai schema final sebelum DOC-04 disetujui.
+10.3 Peta endpoint per domain (konseptual)
+Domain
+Endpoint konseptual
+Aksi utama
+Public taxonomy
+GET `/api/public/categories`; GET `/api/public/categories/{id}/children`
+Kategori, subkategori, kelompok profesi Published.
+Public occupations
+GET `/api/public/occupations`; GET `/api/public/occupations/{id}`
+Search, pagination, detail profesi Published.
+Auth
+POST `/api/auth/register`; POST `/api/auth/login`; POST `/api/auth/logout`; GET `/api/me`
+Sesi/token, identitas dan role.
+Profile
+GET/PUT `/api/me/profile`; GET/POST `/api/me/skills`; GET/POST `/api/me/experiences`
+Profil dan input matching.
+Exploration
+POST `/api/career-exploration/sessions`; GET `/api/career-exploration/results/{id}`
+Simpan filter dan hasil tanpa skor personal.
+Matching
+POST `/api/career-matching/runs`; GET `/api/career-matching/runs/{id}`
+Buat run, hasil dan explanations.
+Readiness / Gap
+POST `/api/readiness/analyses`; POST `/api/skill-gap/analyses`
+Kesiapan dan perbandingan skill.
+Development
+GET `/api/occupations/{id}/education-paths`; GET `/api/occupations/{id}/skill-development-guides`; GET `/api/occupations/{id}/workplaces`
+Pendidikan, pengembangan skill, workplace.
+Roadmap / Saved / History
+POST `/api/me/roadmaps`; PATCH `/api/me/roadmaps/{id}/stages/{stageId}`; GET/POST/DELETE `/api/me/saved-careers`; GET `/api/me/analysis-history`
+Roadmap, progres, simpan profesi dan riwayat.
+AI
+POST `/api/ai/conversations`; POST `/api/ai/conversations/{id}/messages`
+Percakapan dan jawaban grounded pada context.
+Admin master
+`/api/admin/categories`, `/occupations`, `/skills`, `/education-programs`, `/industries`, `/workplace-types`, `/roadmaps`, `/learning-resources`
+CRUD, validasi dan archive.
+Admin governance
+`/api/admin/data-sources`, `/reviews`, `/publication-history`, `/audit-logs`, `/users`
+Sumber, review, publikasi, audit, akun.
+Admin import
+`/api/admin/imports`, `/template`, `/{id}/validate`, `/{id}/preview`, `/{id}/commit`, `/{id}/error-report`
+Upload sampai hasil import.
+11. ALUR TEKNIS UTAMA
+11.1 Public browse
+React meminta kategori melalui public API.
+Backend memfilter hanya data Published dan mengembalikan relasi taxonomy yang valid.
+User memilih parent; frontend meminta child category; backend memeriksa relasi parent-child.
+Directory/detail membaca data profesi dan requirement yang diizinkan untuk publik.
+Jika data kosong, frontend menampilkan empty state; backend tidak mengarang data.
+11.2 Career matching
+Frontend mengirim snapshot pendidikan, skill/level, pengalaman, minat, dan preferensi yang telah direview pengguna.
+Backend memvalidasi kelengkapan minimum yang telah dikunci dan menormalisasi input.
+Matching service memilih kandidat dari occupation Published; kandidat tidak dibatasi satu jurusan atau wilayah tanpa alasan.
+Service menghitung relevansi berdasarkan versi aturan yang disepakati serta menghasilkan alasan yang dapat ditelusuri ke data.
+Persyaratan wajib dievaluasi terpisah dengan status Terpenuhi / Belum Terpenuhi / Belum Ada Informasi.
+Backend menyimpan matching run, input snapshot, hasil, waktu dan algorithm_version; hasil lama tidak diperbarui.
+Frontend menampilkan hingga lima hasil utama sesuai response backend; tombol Perbarui membuat run baru.
+11.3 Skill gap
+Kondisi current level
+Status hasil
+Catatan
+NULL / belum diisi
+Belum Ada Informasi
+Jangan mengubah menjadi 0.
+0 / pengguna menyatakan belum memiliki
+Belum Dimiliki
+Tampilkan saran latihan dasar.
+Current level >= target
+Sesuai
+Boleh disarankan mempertahankan/meningkatkan.
+Current level < target
+Perlu Ditingkatkan
+Berikan tindakan awal yang didukung guide.
+Tidak ada target level valid
+Tidak boleh membuat status berdasarkan tebakan
+Tandai keputusan/data belum tersedia.
+11.4 Publication lifecycle
+DRAFT → REVIEW → PUBLISHED → ARCHIVED
+Hanya status Published dipakai pada public browsing dan analisis baru. Draft/Review hanya dapat dilihat role yang berwenang. Archived tidak dipakai sebagai kandidat baru. Snapshot analisis lama tetap mempertahankan informasi yang digunakan pada saat analisis.
+11.5 Roadmap progress
+Backend mengambil roadmap template untuk profesi dan membuat user roadmap personal sesuai aksi pengguna.
+Stage tersusun berdasarkan sequence yang disimpan di master data; user tidak mengubah template.
+User mengubah status stage melalui endpoint yang mengecek ownership.
+Setiap perubahan progres dicatat sesuai kebutuhan audit/history; status valid hanya tiga nilai yang ditetapkan.
+12. ADMIN GOVERNANCE DAN EXCEL IMPORT
+12.1 Master data dan workflow publikasi
+Admin membuat atau mengubah kategori, profesi, skill, pendidikan, workplace, roadmap, panduan dan sumber sesuai izin.
+Perubahan konten disimpan sebagai Draft atau dikirim untuk Review.
+Reviewer memeriksa isi, relasi, sumber, dan tanggal verifikasi.
+Hanya aksi approve/publish dari role berizin yang mengubah status menjadi Published.
+Archive menonaktifkan data untuk penggunaan baru tanpa menghilangkan referensi histori secara fisik.
+Publication history merekam aktor, waktu, status sebelumnya/baru, dan alasan/catatan bila tersedia.
+12.2 Siklus import
+Tahap
+Proses backend
+Hasil/guard
+Upload
+Periksa auth/permission, extension/MIME, size, nama sheet, file safety. Simpan original file di private storage.
+Batch status Uploaded; tidak ada data master berubah.
+Validate
+Parse semua sheet, validasi header, format, kode unik, required field, duplikasi, dan foreign reference.
+Validation report per sheet/baris/kolom; error dan warning dibedakan.
+Stage
+Simpan normalized rows pada staging batch; jangan langsung commit ke master.
+Staging terisolasi per batch.
+Preview
+Tampilkan count valid/error/warning/duplicate dan rincian perubahan.
+Commit disabled bila critical error.
+Commit
+Recheck permission/status, jalankan satu database transaction untuk semua perubahan.
+All-or-nothing; hasil baru tetap Draft/Review.
+Result / History
+Simpan jumlah created/updated, status, actor, timestamp, report.
+Audit trail dan batch history dapat dibaca Admin.
+ATURAN KRITIS IMPORT
+Tidak boleh ada partial commit bila error kritis. Sheet kosong tidak berarti menghapus data master. Hasil import tidak boleh otomatis Published. File macro-enabled atau tipe yang tidak diizinkan harus ditolak. Batas ukuran file, jumlah baris, dan daftar sheet mengikuti template/kebijakan final; jangan hardcode placeholder.
+12.3 Audit log
+Audit log bersifat append-only/read-only untuk Admin. Catat tindakan sensitif seperti login administratif bila dipilih, create/update/archive master data, approve/return/publish, import commit, perubahan role/akun, dan aksi lain yang disepakati. Jangan menyimpan password, token, secret, atau payload sensitif berlebihan.
+13. AI ASSISTANT DAN INTEGRASI PROVIDER
+13.1 Prinsip
+AI Assistant adalah lapisan penjelasan, bukan sumber kebenaran untuk master data, matching score, skill gap, legal requirement, atau status roadmap.
+Backend menyusun context terstruktur dari sumber CareerPath yang relevan sebelum mengirim prompt ke provider.
+Provider/model harus dipanggil melalui adapter/interface agar tidak mengikat domain ke satu vendor.
+API key hanya di backend; jangan pernah dikirim ke frontend atau disimpan di repository.
+Jika provider tidak tersedia, timeout, rate-limited, atau context kosong, berikan fallback yang jujur dan tidak mengarang data.
+13.2 Adapter dan fallback
+Komponen
+Tanggung jawab
+AiProviderInterface / Contract
+Operasi generik untuk menerima context + user question dan mengembalikan normalized answer.
+RealProviderAdapter
+Menerjemahkan kontrak internal ke provider resmi yang telah disetujui.
+MockAiAdapter
+Fallback/demo deterministic yang menyusun jawaban dari data CareerPath yang tersedia; harus dilabeli mode demo bila bukan AI provider sungguhan.
+AiContextBuilder
+Memilih occupation, skill gap, guide, roadmap atau sumber yang relevan; membatasi data yang dikirim.
+AiConversationService
+Memeriksa ownership conversation, menyimpan pesan sesuai kebijakan retensi, menangani timeout/error.
+KEPUTUSAN BELUM FINAL
+Provider/model AI, biaya, timeout, batas prompt/token, retensi percakapan, dan fallback final masih menjadi keputusan terbuka. U18 tetap harus dapat dibuka dan memberikan state yang informatif; jangan mengklaim koneksi AI live jika yang berjalan hanya MockAiAdapter.
+14. KEAMANAN, PRIVASI, DAN KEANDALAN
+Area
+Kontrol teknis minimum
+Password
+Hash memakai mekanisme framework; jangan menyimpan plain text atau log password.
+Authentication
+Sanctum konsisten; token/cookie tidak dicampur tanpa desain; logout/revocation harus diuji.
+Authorization
+Middleware + policy/ownership pada backend untuk setiap endpoint User/Admin.
+Validation
+Validasi request di backend; normalisasi input; jangan percaya nilai role/user_id dari client.
+CORS
+Allow origin eksplisit untuk frontend tim; jangan wildcard dengan credentials. Nilai final dicatat di environment.
+Secrets
+`.env` backend/private secret store; `.env` tidak di-commit; frontend hanya menerima konfigurasi publik.
+File upload
+Whitelist extension/MIME/size; simpan private; nama file aman; jangan mengeksekusi macro/formula.
+Database
+Least privilege bila memungkinkan; transaction; backup/seed demo terpisah; tidak memakai data personal nyata.
+Privacy
+Jangan meminta NIK atau data yang tidak dibutuhkan; usia dan wilayah opsional bila bukan kebutuhan utama.
+Error handling
+Jangan mengirim stack trace, SQL, file path, token atau server secrets ke response UI.
+Rate limiting
+Pertimbangkan throttle untuk login, AI, dan endpoint sensitif.
+Audit
+Catat aksi administratif; hindari memasukkan credential dan data sensitif ke log.
+14.1 Ownership tests wajib
+User A tidak dapat membaca profil User B dengan mengganti ID.
+User A tidak dapat membaca atau memperbarui roadmap/progress/saved career milik User B.
+User A tidak dapat melihat matching run, skill gap, atau conversation milik User B.
+Guest tidak dapat membaca Draft/Review/Archived.
+User tidak dapat memanggil endpoint Admin dengan direct HTTP request.
+Admin tanpa permission yang sesuai tidak dapat approve/publish/import commit.
+15. LOGGING, AUDIT, TESTING, DAN OBSERVABILITY
+15.1 Lapisan testing
+Jenis
+Target
+Owner utama
+Unit test
+Matching rule, skill gap status, validation rule, publication transition.
+BE-02 + BE-01
+Feature/API test
+Auth, role, public catalog, matching, skill gap, admin, import, ownership.
+BE-01 + BE-02
+Frontend component test/smoke
+Render states, form validation, guard, button/navigation actions.
+FE-01 + FE-02
+Integration test
+React ↔ Laravel, auth header/cookie, request/response mapping, CORS.
+FE-01 + BE-01
+End-to-end smoke
+Guest, User, Admin journeys untuk 46 frame dan skenario utama.
+Semua anggota
+15.2 Logging
+Gunakan log terstruktur secukupnya: request_id, route, actor_id bila aman, action, status, duration, error code.
+Jangan log password, raw token, API key, file content sensitif, atau seluruh profil pengguna tanpa alasan.
+Untuk import, simpan batch ID, uploader, file hash/metadata yang aman, status, counts, dan error report.
+Untuk matching, simpan algorithm_version, input snapshot reference, dan hasil yang diperlukan untuk reproduksi.
+15.3 Definition of Done teknis
+Route terdaftar dan hanya bisa diakses aktor yang benar.
+Endpoint memakai API Contract versi yang sama dengan consumer frontend.
+Validasi, error state, loading state dan empty state ditangani.
+Operation ownership/permission diperiksa server-side.
+Data persist dan kembali terbaca setelah reload bila fitur menyatakan penyimpanan.
+Tidak ada console error kritis atau server exception pada skenario yang diuji.
+Unit/feature test yang relevan dijalankan atau hasil manual test dicatat.
+AI coding assistant melaporkan file changed, command/test, pass/fail, known issues, dan TODO.
+16. STRATEGI KERJA PARALEL EMPAT ANGGOTA
+16.1 Ownership domain
+Anggota
+Role
+Ownership teknis
+Batas dan kolaborasi
+1
+FE-01 / Frontend Lead
+Shared frontend foundation, app router, layouts, P00, Public P01–P07, shared API client, beberapa Admin frame yang ditetapkan DOC-05.
+Jangan membuat business rule backend. Menjadi penjaga konsistensi integrasi frontend.
+2
+FE-02 / Frontend Developer
+User U01–U18, form, results, state, serta sisa Admin frame sesuai DOC-05.
+Gunakan shared components dan API client yang disepakati; jangan mengubah kontrak diam-diam.
+3
+BE-01 / Backend Lead
+Laravel foundation, auth/role, shared DB conventions, taxonomy/occupation, admin master/governance/import sesuai task assignment.
+Pemilik keputusan API, migration standard, security dan integration review.
+4
+BE-02 / Backend Developer
+User profile, exploration, matching, readiness, skill gap, development, roadmap, saved/history, AI sesuai task assignment.
+Jangan ubah schema/route bersama tanpa BE-01; business rules harus diuji.
+16.2 Aturan anti-collision
+Satu file memiliki satu owner utama. Anggota lain boleh mengusulkan perubahan lewat task/gate, bukan mengedit file yang sama tanpa koordinasi.
+Migration dan perubahan schema lintas modul dikoordinasikan BE-01; BE-02 menyerahkan kebutuhan tabel/field sebelum membuat migration terkait.
+API Contract adalah penghubung frontend-backend. Perubahan method, path, field, status code atau auth mode wajib diumumkan dan dicatat.
+Shared UI, route config dan API client hanya diubah FE-01 atau melalui persetujuan FE-01.
+Gunakan task ID: FE01-xx, FE02-xx, BE01-xx, BE02-xx; setiap task menyebut file ownership, dependency, acceptance criteria dan test.
+Pull request kecil lebih mudah direview daripada satu commit besar yang menggabungkan banyak fitur.
+16.3 Checkpoint internal
+Checkpoint
+Pemeriksaan
+Setiap 2 jam
+Task status, branch/commit, blocker, perubahan contract/schema, kebutuhan bantuan.
+Sebelum integrasi
+API contract dan migration tersedia; server bisa start; smoke test per modul.
+Setiap merge ke main
+Review diff, resolve conflict, run test terkait, verify route/API.
+Sebelum code freeze
+Stop feature changes, cek status source code, lakukan smoke test end-to-end dan pastikan commit/push selesai sebelum 10.00 WIB 6 Desember 2026.
+17. DEPLOYMENT, DEMO, DAN KONFIGURASI LINGKUNGAN
+17.1 Development environment
+Komponen
+Yang wajib diverifikasi sebelum mulai
+PHP 8.5
+CLI version, extensions yang dibutuhkan Laravel, dan kompatibilitas pada perangkat lomba.
+Composer
+Versi, dependency install, dan lock file konsisten.
+Laravel 13
+Aplikasi dapat start; APP_KEY tersedia di environment lokal.
+MySQL
+Service berjalan, user/database tersedia, koneksi diuji.
+Node.js + package manager
+Versi konsisten, dependency frontend dapat di-install dan dev server berjalan.
+VS Code + AI coding tool
+Ekstensi, akses AI, repository/workspace, serta aturan file scope siap.
+Postman
+Collection environment dan auth token dapat digunakan untuk tes API.
+Git/GitHub
+Akun, repository, branch dan remote diuji; akun panitia diundang sesuai instruksi.
+17.2 Demo environment
+Pilih satu cara demo yang dapat diulang: local network, satu laptop utama, atau hosting jika diputuskan dan disiapkan sesuai aturan panitia.
+Pastikan frontend API base URL, CORS, database dan auth bekerja pada environment demo.
+Jangan mengandalkan koneksi AI eksternal untuk alur utama; siapkan fallback yang jujur.
+Gunakan akun demo dan data contoh; jangan menampilkan data pribadi nyata.
+Sediakan video backup demo bila koneksi atau perangkat venue bermasalah; video tidak menggantikan aplikasi live jika juri meminta live demo.
+17.3 Operasi menjelang code freeze
+CODE FREEZE — 6 DESEMBER 2026, 10.00 WIB
+Setelah waktu resmi, tidak boleh ada pengembangan atau perubahan kode. Lakukan pengecekan akhir, commit dan push sebelum batas. Prosedur submission/verifikasi dan jam pitching mengikuti rundown terbaru panitia, bukan asumsi dari rundown lama.
+18. KEPUTUSAN TERBUKA, RISIKO, DAN MITIGASI
+18.1 Open decisions
+ID
+Keputusan terbuka
+Owner disarankan
+Dampak
+TB-OD-01
+Mode Sanctum: Bearer token atau stateful cookie/session; lifetime, storage, logout/revocation.
+BE-01 + Project Lead
+Auth, CORS, frontend client, Postman.
+TB-OD-02
+Role Admin/Curator dan matriks permission.
+BE-01 + Project Lead
+A02–A20 dan policy.
+TB-OD-03
+Skill level framework: nilai dan definisi level.
+Project Lead + BE-02 + FE-02
+Profile, matching, skill gap, UI config.
+TB-OD-04
+Matching method/bobot, evaluation profiles, algorithm version.
+Project Lead + BE-02
+U07–U09, explanations, score/label.
+TB-OD-05
+Minimum data completeness untuk matching.
+Project Lead + BE-02
+Review form, API validation.
+TB-OD-06
+Final table names/columns, FK, indexes, migration order.
+BE-01 + BE-02
+Semua modul backend.
+TB-OD-07
+Final API schemas, status codes, pagination, error format.
+BE-01 + FE-01 + FE-02
+Seluruh integrasi.
+TB-OD-08
+Excel template version, sheet definitions, max file/row size, import mode.
+BE-01 + BE-02
+A17–A20.
+TB-OD-09
+AI provider/model, timeout, retry, fallback, retention.
+Project Lead + BE-02
+U18, secret, biaya dan privasi.
+TB-OD-10
+Port/base URL, CORS origin, file storage dan demo/hosting environment.
+FE-01 + BE-01
+Local setup dan pitching.
+TB-OD-11
+Final mapping frame Admin ke FE-01/FE-02 dan endpoint Admin ke BE-01/BE-02.
+FE-01 + FE-02 + BE-01 + BE-02
+Task collision dan dependency.
+TB-OD-12
+Izin tertulis penggunaan code/repository backend CareerPath yang sudah ada.
+Project Lead
+Kepatuhan integritas hackathon.
+18.2 Risiko dan mitigasi
+Risiko
+Dampak
+Mitigasi
+46 frame terlalu banyak untuk 24 jam
+Halaman tidak selesai atau tombol palsu.
+Gunakan task breakdown, shared components, parallel work, acceptance per frame; tidak mengklaim selesai jika belum.
+Frontend-backend contract berubah
+Integrasi gagal/ulang kerja.
+DOC-04 sebagai contract tunggal; perubahan melalui gate dan changelog.
+Migration conflict
+Branch gagal merge atau database tidak konsisten.
+Satu migration owner/approver; migration disepakati sebelum paralel coding.
+AI menghasilkan kode menyimpang
+Scope drift, file rusak, business rule salah.
+Master Prompt, Role Prompt, Task Prompt, file ownership, diff review dan test.
+Sanctum auth mode rancu
+CORS/session/token gagal.
+Kunci satu mode; test register/login/logout/protected routes sebelum fitur lain.
+Dataset profesi tidak akurat
+Rekomendasi menyesatkan.
+Sumber terverifikasi; data dummy ditandai; batasi klaim.
+AI provider gagal
+U18 tidak dapat demo.
+Provider adapter + fallback yang diberi label; jangan block alur inti.
+Kode lama melanggar aturan pre-build
+Sanksi/disqualification.
+Minta izin tertulis; jangan copy atau menyamarkan asal kode.
+Code freeze terlewat
+Submission tidak memenuhi aturan.
+Internal freeze lebih awal; commit/push dan final check sebelum 10.00 WIB.
+19. CHECKLIST TECHNICAL READINESS DAN APPROVAL
+19.1 Sebelum countdown
+[ ] DOC-01 PRD, DOC-02 Design Specification, DOC-03 Technical Blueprint dibaca anggota dan AI coding assistant.
+[ ] DOC-04 API Contract dan DOC-05 Task Management disepakati sebelum task paralel yang saling bergantung.
+[ ] Izin penggunaan source code/repository lama dikonfirmasi tertulis kepada panitia.
+[ ] PHP, Composer, Laravel, Node, package manager, MySQL, VS Code dan Postman diverifikasi di perangkat lomba.
+[ ] Akun GitHub, repository, branch dan aturan integrasi disepakati.
+[ ] Sanctum mode dan CORS dipilih; semua anggota tahu auth flow yang sama.
+[ ] Owner per frame, endpoint, migration dan file ditentukan.
+[ ] ERD, level skill, matching decision, seed dataset, import rules dan AI fallback dicatat.
+19.2 Sebelum code freeze
+[ ] Semua 46 frame memiliki route yang dapat dibuka dan status penerimaan dicatat.
+[ ] Route guard Guest/User/Admin dan ownership backend diuji.
+[ ] Alur Public → Register/Login → User → Matching → Skill Gap/Development dapat didemonstrasikan.
+[ ] Admin master data, review/publish, audit dan import diuji sesuai frame yang diimplementasikan.
+[ ] Loading, empty, validation, error, success dan unauthorized state tersedia pada konteks relevan.
+[ ] Frontend dan backend memakai API Contract versi yang sama.
+[ ] Tidak ada secret/credential di repository; `.env` tidak di-commit.
+[ ] Commit dan push terakhir selesai sebelum 6 Desember 2026 pukul 10.00 WIB.
+19.3 Change log
+Versi
+Tanggal
+Perubahan
+Status
+1.0
+4 Desember 2026
+Penyusunan Technical Blueprint berdasarkan Master Product V3.0, DOC-01, DOC-02, stack aktual PHP 8.5/Laravel 13/MySQL, serta pembagian 2 FE + 2 BE.
+DRAFT — PROJECT LEAD REVIEW
+19.4 Persetujuan
+Peran
+Nama
+Status / Tanggal
+Project Lead / Anggota 1
+Menunggu review
+Frontend Developer / Anggota 2
+Menunggu review
+Backend Lead / Anggota 3
+Menunggu review
+Backend Developer / Anggota 4
+Menunggu review
+STATUS DOKUMEN
+DOC-03 v1.0 adalah draft teknis untuk direview. Open decisions yang memengaruhi API, schema, auth, role, matching, import, AI dan deployment harus ditutup sebelum task implementasi terkait dimulai. Dokumen ini tidak memberikan otorisasi untuk coding sebelum countdown resmi.

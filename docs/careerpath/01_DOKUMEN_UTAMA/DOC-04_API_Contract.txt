@@ -1,0 +1,1167 @@
+CAREERPATH
+API CONTRACT
+KONTRAK INTEGRASI FRONTEND–BACKEND
+Endpoint • Request/Response • Auth • Error • Ownership • Testing
+DOC-04  |  VERSI 1.0  |  4 DESEMBER 2026
+DRAFT — PROJECT LEAD REVIEW
+Discover More Careers. Discover Your Potential. Build Your Future.
+Satu kontrak API untuk dua Frontend Developer dan dua Backend Developer.
+KONTROL DOKUMEN
+Elemen
+Keterangan
+Nama dokumen
+DOC-04 — API Contract CareerPath
+Versi
+1.0
+Tanggal
+4 Desember 2026
+Status
+DRAFT — PROJECT LEAD REVIEW
+Produk
+CareerPath — Intelligent Career Exploration, Matching & Development Platform
+Frontend
+React + TypeScript + Tailwind CSS
+Backend
+PHP 8.5 + Laravel 13 + Eloquent ORM
+Database
+MySQL
+Autentikasi
+Laravel Sanctum; mode token/cookie masih menunggu keputusan resmi
+Tools pendukung
+VS Code, Postman, Git & GitHub
+Tim
+Anggota 1 FE-01; Anggota 2 FE-02; Anggota 3 BE-01; Anggota 4 BE-02
+Status dan tujuan penggunaan
+DOC-04 menetapkan kontrak request/response, endpoint, aturan akses, error, pagination, dan dependensi agar frontend dan backend dapat dikerjakan paralel tanpa membuat asumsi yang berbeda. Kontrak ini adalah rancangan untuk direview dan disetujui sebelum implementasi endpoint.
+PENTING  Nama endpoint pada Master V3.0 dan DOC-03 masih disebut konseptual. DOC-04 mengubahnya menjadi rancangan kontrak yang lebih rinci, tetapi keputusan yang belum disetujui tetap ditandai OPEN / PROPOSED.
+Daftar isi
+1. Tujuan, ruang lingkup, dan sumber kebenaran
+2. Prinsip dan konvensi API global
+3. Format response, error, dan status code
+4. Autentikasi Sanctum dan authorization
+5. Kontrak data bersama
+6. Public API dan Authentication API
+7. User API: profile, exploration, matching, readiness
+8. Supporting API: workplace, education, skill development
+9. Roadmap, saved careers, dan analysis history
+10. AI Assistant API
+11. Admin API dan governance
+12. Excel Import API
+13. Pemetaan API terhadap 46 frame
+14. Pembagian ownership dan aturan integrasi
+15. Postman collection dan skenario pengujian
+16. Keputusan terbuka, risiko, dan approval
+Lampiran A. Contoh payload end-to-end
+Lampiran B. Changelog dan persetujuan
+1. TUJUAN, RUANG LINGKUP, DAN SUMBER KEBENARAN
+1.1 Tujuan
+API Contract adalah kesepakatan teknis antara frontend dan backend tentang bagaimana data diminta, divalidasi, diproses, dan dikembalikan. Semua AI coding assistant wajib mengikuti versi kontrak yang sama. Perubahan kontrak tidak boleh dilakukan sepihak.
+1.2 Cakupan API
+Public: kategori, subkategori, kelompok profesi, pencarian, direktori, dan detail profesi Published.
+Authentication: register, login, logout, identitas pengguna aktif.
+User: profil, pendidikan, skill, pengalaman, minat, preferensi kerja, eksplorasi, matching, readiness, skill gap, pengembangan, education path, workplace, roadmap, profesi tersimpan, dan riwayat.
+AI Assistant: percakapan dan pesan dengan konteks data CareerPath yang dipilih backend.
+Admin: dashboard, taxonomy, profesi, persyaratan, skill, pendidikan, industri/workplace, roadmap, panduan skill, sumber, review/publikasi, user, audit, dan import Excel.
+1.3 Sumber kebenaran dan prioritas
+Urutan
+Sumber
+Perlakuan
+1
+Keputusan eksplisit Project Lead dan persetujuan tim pada DOC-04
+Mengunci kontrak setelah disetujui.
+2
+DOC-01 Hackathon PRD
+Menentukan kebutuhan, frame, aturan produk, dan kriteria penerimaan.
+3
+DOC-03 Technical Blueprint
+Menentukan arsitektur, domain, auth, dan peta endpoint konseptual.
+4
+Dokumen Master CareerPath V3.0
+Acuan produk, domain data, dan rancangan API awal.
+5
+MASTER_PROMPT_UI_CareerPath dan DOC-02
+Acuan kebutuhan layar, alur, dan perilaku UI yang mengonsumsi API.
+1.4 Aturan konflik
+Jika endpoint, field, status, atau aturan akses berbeda antar dokumen, anggota tidak boleh memilih sendiri. Catat konflik, hentikan task yang terdampak, dan minta keputusan Project Lead bersama Backend Lead. Perubahan yang disetujui harus memperbarui DOC-04 dan changelog sebelum coding lanjutan.
+BATAS  DOC-04 tidak memberi izin untuk mulai coding sebelum countdown resmi. Dokumen ini adalah blueprint dan kontrak persiapan.
+2. PRINSIP DAN KONVENSI API GLOBAL
+2.1 Base path dan media type
+Aturan
+Konvensi DOC-04
+Base path
+`/api`
+Media type JSON
+`Accept: application/json` dan `Content-Type: application/json` untuk request JSON.
+Upload berkas
+`multipart/form-data`; backend menentukan dan memvalidasi MIME/extension/size.
+Resource naming
+Gunakan kata benda plural untuk koleksi: `/occupations`, `/skills`, `/roadmaps`.
+HTTP method
+GET read; POST create/action; PUT replace/update penuh; PATCH update parsial; DELETE remove sesuai policy.
+Casing JSON
+USULAN: `snake_case` untuk request/response API. Frontend menggunakan tipe TypeScript yang mengikuti kontrak; transformasi ke `camelCase` hanya dilakukan pada satu lapisan adapter bila disepakati.
+Identifier
+ID resource diperoleh dari response. Frontend memperlakukannya sebagai nilai opaque dan tidak membentuk ID sendiri.
+Date/time
+ISO 8601 dengan timezone/offset eksplisit. UI menampilkan WIB bila sesuai konteks.
+Nullability
+`null` bermakna belum tersedia/Unknown jika field memang nullable; jangan menyamakan dengan 0, string kosong, atau false.
+Unknown resource
+Gunakan 404 untuk resource tidak ditemukan atau tidak dapat diakses sesuai kebijakan keamanan; jangan membocorkan kepemilikan akun lain.
+2.2 Query parameter dan pagination
+Endpoint koleksi yang dapat berisi banyak record harus mendukung pagination. Konvensi awal yang diusulkan: `page` dan `per_page`; backend membatasi nilai maksimum `per_page` sesuai keputusan BE-01. Pencarian dan filter menggunakan query string yang divalidasi.
+GET /api/public/occupations?search=data&category_id=5&page=1&per_page=20
+Field meta
+Tipe
+Arti
+current_page
+integer
+Halaman aktif.
+per_page
+integer
+Jumlah record pada halaman.
+total
+integer
+Jumlah keseluruhan record setelah filter.
+last_page
+integer
+Halaman terakhir.
+PROPOSED  Bentuk pagination di atas merupakan konvensi yang diusulkan untuk menghilangkan perbedaan implementasi. Setujui bersama sebelum BE-01 membuat resource/response pagination.
+2.3 Filter katalog profesi
+Parameter
+Tipe
+Kegunaan
+search
+string, optional
+Pencarian nama/kata kunci profesi.
+category_id
+ID, optional
+Filter kategori bidang.
+subcategory_id
+ID, optional
+Filter subkategori.
+group_id
+ID, optional
+Filter kelompok profesi.
+page
+integer, optional
+Halaman; default ditetapkan backend.
+per_page
+integer, optional
+Ukuran halaman; batas maksimum ditetapkan backend.
+2.4 Sorting
+Jangan mengasumsikan urutan default selain yang dijelaskan endpoint. Jika sorting diperlukan, parameter `sort` dan `sort_direction` harus di-whitelist Backend. Frontend tidak boleh mengirim ekspresi SQL atau nama kolom arbitrer.
+3. FORMAT RESPONSE, ERROR, DAN STATUS CODE
+3.1 Success envelope
+Response JSON berhasil menggunakan envelope bersama. `data` berisi resource atau koleksi; `message` adalah pesan singkat untuk manusia; `meta` berisi pagination atau metadata tambahan; `request_id` membantu penelusuran masalah.
+{  "data": {    "id": 123,    "name": "Data Analyst"  },  "message": "Data berhasil diambil",  "meta": {},  "request_id": "req_01H..."}
+3.2 Paginated response
+{  "data": [    { "id": 11, "name": "Backend Developer" },    { "id": 12, "name": "Data Analyst" }  ],  "message": "Daftar profesi berhasil diambil",  "meta": {    "current_page": 1,    "per_page": 20,    "total": 42,    "last_page": 3  },  "request_id": "req_01H..."}
+3.3 Validation error envelope
+{  "data": null,  "message": "Data yang dikirim tidak valid",  "errors": {    "email": ["Email wajib diisi"],    "password": ["Password belum memenuhi ketentuan"]  },  "request_id": "req_01H..."}
+3.4 Error envelope umum
+{  "data": null,  "message": "Permintaan tidak dapat diproses",  "errors": {},  "request_id": "req_01H..."}
+3.5 HTTP status code
+Code
+Nama
+Kapan digunakan
+Frontend
+200
+OK
+GET berhasil, PUT/PATCH berhasil dengan response, atau POST action berhasil.
+Baca data dan tampilkan success bila relevan.
+201
+Created
+Resource berhasil dibuat.
+Perbarui state/navigasi ke resource baru.
+204
+No Content
+DELETE berhasil tanpa body, bila pola ini dipilih konsisten.
+Hapus item dari state lokal.
+400
+Bad Request
+Request tidak dapat dipahami/format tidak valid di luar validation field.
+Tampilkan pesan umum.
+401
+Unauthenticated
+Token/cookie tidak ada, tidak valid, atau kedaluwarsa.
+Jalankan alur login ulang/bersihkan auth state.
+403
+Forbidden
+Sudah terautentikasi tetapi role/permission tidak mengizinkan.
+Tampilkan Unauthorized.
+404
+Not Found
+Resource/route tidak ditemukan atau akses disamarkan sebagai tidak ditemukan.
+Tampilkan Not Found.
+409
+Conflict
+Duplikasi atau transisi state tidak valid.
+Tampilkan konflik dan jangan retry otomatis.
+422
+Unprocessable Entity
+Validasi field atau aturan bisnis gagal.
+Tampilkan error dekat field.
+429
+Too Many Requests
+Rate limit tercapai.
+Tampilkan pesan dan hormati Retry-After bila ada.
+500
+Internal Server Error
+Kesalahan tidak terduga di server.
+Pesan aman; jangan tampilkan trace.
+3.6 Aturan keamanan response
+Jangan mengirim stack trace, SQL, nama file path internal, token, APP_KEY, secret provider, atau informasi sensitif.
+Jangan memasukkan password, token, NIK, atau data sensitif ke log/request_id metadata.
+Kesalahan validasi menggunakan key yang sama dengan field request.
+`request_id` harus tersedia setidaknya untuk error server dan sebaiknya juga pada response berhasil.
+Response tidak boleh mengembalikan record yang tidak Published pada Public API.
+4. AUTENTIKASI SANCTUM DAN AUTHORIZATION
+4.1 Endpoint autentikasi
+Method
+Endpoint
+Akses
+Fungsi
+POST
+`/api/auth/register`
+Guest
+Membuat akun user.
+POST
+`/api/auth/login`
+Guest
+Mengautentikasi user/admin sesuai policy.
+POST
+`/api/auth/logout`
+Authenticated
+Mengakhiri sesi/token aktif.
+GET
+`/api/me`
+Authenticated
+Mengambil identitas akun aktif dan role.
+4.2 Register request — usulan payload
+{  "display_name": "Rina",  "email": "rina@example.test",  "password": "[password]",  "password_confirmation": "[password]"}
+Field final mengikuti kebijakan autentikasi yang disetujui. Password tidak pernah dikembalikan oleh API. Register tidak boleh menerima role admin dari client; akun baru memperoleh role default yang ditetapkan backend.
+4.3 Login request — usulan payload
+{  "email": "rina@example.test",  "password": "[password]",  "device_name": "careerpath-web"}
+`device_name` relevan bila mode token digunakan. Jika mode stateful cookie/session dipilih, field ini dapat diabaikan atau dihapus dari schema final. Backend mengembalikan identitas dan role sesuai mode Sanctum yang telah dikunci.
+4.4 Keputusan mode Sanctum masih OPEN
+Pilihan
+Alur teknis
+Keputusan yang diperlukan
+Bearer personal access token
+Frontend mengirim `Authorization: Bearer <token>` pada endpoint terlindungi. Token dibuat dan dicabut di backend.
+Token lifetime, storage, revocation, logout, XSS posture, CORS.
+Stateful cookie/session
+Browser mengirim cookie ke API; memerlukan stateful domain, credentials CORS, dan CSRF bootstrap.
+Domain, cookie flags, credentials, CSRF flow, logout.
+JANGAN CAMPUR  Pilih satu mode autentikasi untuk integrasi. Jangan menggunakan bearer token dan stateful cookie secara campuran tanpa keputusan arsitektur dan pengujian eksplisit.
+4.5 Authorization matrix
+Area
+Guest
+User
+Admin
+Public categories/occupations Published
+Read
+Read
+Read
+Auth register/login
+Use
+Use
+Use sesuai policy
+Profile, skills, experiences
+No
+Own records only
+Tidak otomatis; sesuai izin bila fitur admin diperlukan
+Exploration/matching/readiness/skill gap
+No untuk personal API
+Own analysis
+Tidak menjalankan analisis atas nama user kecuali disetujui
+Saved/roadmap/history/AI conversations
+No
+Own records only
+Tidak otomatis
+Admin master data/governance/import
+No
+No
+Role/permission sesuai matriks yang disetujui
+Audit logs
+No
+No
+Read-only sesuai permission
+4.6 Aturan ownership
+User ID selalu diambil dari principal/token/session yang tervalidasi, bukan dipercaya dari request body.
+Setiap endpoint `/api/me/*` dan resource personal memeriksa ownership di backend.
+User A tidak boleh membaca, mengubah, atau menghapus data User B dengan mengganti ID di URL.
+Frontend route guard hanya untuk UX; backend middleware/policy tetap otoritatif.
+Role dan permission admin belum final; seluruh route admin harus dianggap protected sampai matriks disetujui.
+5. KONTRAK DATA BERSAMA
+5.1 Prinsip penamaan field
+Usulan kontrak ini menggunakan `snake_case` pada JSON. Contoh: `occupation_id`, `target_level`, `algorithm_version`. Seluruh field wajib/opsional/nullability harus dipertahankan oleh frontend; jangan mengubah arti nilai saat mapping.
+5.2 Skill dan level
+{  "skill_id": 21,  "level": null,  "source": "self_reported"}
+Field
+Tipe
+Aturan
+skill_id
+ID
+Mengacu ke master skill.
+level
+integer | null
+null = Unknown/belum diisi; 0 = user secara eksplisit menyatakan belum memiliki; nilai positif mengikuti framework level final.
+source
+enum
+`self_reported`, `assessed`, atau `verified` bila tersedia.
+5.3 Status skill gap
+Kondisi current level
+Status API
+Aturan
+null / belum diisi
+Belum Ada Informasi
+Jangan ubah menjadi 0; minta konfirmasi.
+0 / explicit not possessed
+Belum Dimiliki
+Sarankan latihan dasar.
+current level >= target
+Sesuai
+Pertahankan/tingkatkan.
+current level < target
+Perlu Ditingkatkan
+Sarankan latihan/proyek berdasar guide.
+Target tidak tersedia/invalid
+Data target belum tersedia
+Jangan mengarang status.
+5.4 Requirement status
+Persyaratan wajib diperiksa terpisah dari skor/label relevansi. Nilai yang diizinkan: `Terpenuhi`, `Belum Terpenuhi`, `Belum Ada Informasi`. Persyaratan `Required` harus dibedakan dari `Recommended`.
+5.5 Matching result
+{  "occupation": { "id": 12, "name": "Data Analyst" },  "relevance_label": "Relevan",  "relevance_score": null,  "reasons": ["Pendidikan relevan", "Memiliki SQL"],  "supporting_skills": [],  "gaps": [],  "requirement_status": [],  "algorithm_version": "[approved-version]"}
+`relevance_score` opsional dan hanya boleh berisi angka jika metode serta bobot telah disepakati, diuji, dan disetujui. Jika belum, backend mengembalikan label yang disepakati tanpa angka. Frontend dilarang menghitung skor atau membuat label sendiri.
+5.6 Publication status dan roadmap status
+Domain
+Nilai yang diizinkan
+Publication
+Draft, Review, Published, Archived.
+Roadmap stage
+Belum Dimulai, Sedang Berjalan, Selesai.
+Exploration type
+eksplorasi.
+Analysis type
+readiness, matching, skill_gap; daftar final mengikuti implementation mapping.
+6. PUBLIC API DAN AUTHENTICATION API
+6.1 Public taxonomy
+Method + endpoint
+Query/path
+Response data minimum
+Akses
+GET `/api/public/categories`
+`search` opsional
+Kategori Published: id, code, name, description, child_count bila tersedia.
+Guest/User/Admin
+GET `/api/public/categories/{categoryId}/children`
+Path categoryId
+Subkategori langsung dari kategori; id, parent_id, name, code.
+Guest/User/Admin
+GET `/api/public/subcategories/{subcategoryId}/groups`
+Path subcategoryId; endpoint usulan agar cascade jelas.
+Kelompok profesi yang terhubung; id, subcategory_id, name, code.
+Guest/User/Admin
+ENDPOINT TAMBAHAN  GET `/api/public/subcategories/{subcategoryId}/groups` adalah usulan eksplisit untuk kebutuhan cascading kategori → subkategori → kelompok profesi. Endpoint ini perlu disetujui BE-01 sebelum dikunci.
+6.2 Public occupation catalog
+Method + endpoint
+Query/path
+Response data minimum
+GET `/api/public/occupations`
+`search`, `category_id`, `subcategory_id`, `group_id`, `page`, `per_page`
+Paginated occupation summary: id, name, slug bila digunakan, category, short_description, activity_summary, workplace_summary.
+GET `/api/public/occupations/{occupationId}`
+Path occupationId
+Detail Published: identity/taxonomy, description, responsibilities, activities, workplace, education, skills, experience, development, related occupations, sources/verification.
+Backend wajib memfilter `publication_status = Published`. Guest dapat membaca detail profesi tanpa login. Field yang tidak tersedia harus `null` atau tidak disertakan sesuai schema final dan UI menampilkan “belum tersedia”, bukan tebakan.
+6.3 Authentication endpoint contract
+Method + endpoint
+Request minimum
+Success
+POST `/api/auth/register`
+display_name, email, password, password_confirmation
+201; data user summary (id, display_name, email, role jika aman), message, request_id.
+POST `/api/auth/login`
+email, password; device_name bila bearer
+200; auth artifact sesuai mode Sanctum + user summary.
+POST `/api/auth/logout`
+Tidak perlu user_id body; principal dari auth
+200 atau 204; token/session aktif diakhiri.
+GET `/api/me`
+Auth header/cookie sesuai mode
+200; id, display_name, email, role, status.
+7. USER API: PROFILE, EXPLORATION, MATCHING, READINESS
+7.1 Profile and user data
+Method + endpoint
+Request / Query
+Response / aturan
+GET `/api/me/profile`
+Auth required.
+Profile milik user aktif; informasi dasar, pendidikan, skill, pengalaman, minat, preferensi kerja.
+PUT `/api/me/profile`
+display_name; education/status/field; optional age range/location; interests; work_preferences. Bentuk nested final disetujui BE-01/BE-02.
+Profile tersimpan; jangan menerima user_id/role dari body.
+GET `/api/me/skills`
+Pagination opsional.
+Skill user dengan skill_id/name, level nullable, source.
+POST `/api/me/skills`
+skill_id, level nullable, source.
+201; skill user dibuat. Pasangan user-skill harus unik.
+PUT `/api/me/skills/{userSkillId}`
+level, source.
+Update milik user aktif.
+DELETE `/api/me/skills/{userSkillId}`
+No body.
+Hapus relasi skill milik user sesuai policy; null bukan pengganti delete.
+GET `/api/me/experiences`
+Pagination opsional.
+Daftar pengalaman/proyek/praktik milik user.
+POST `/api/me/experiences`
+title/role, organization optional, description, start/end date optional, experience_type.
+201; pengalaman tersimpan.
+PUT `/api/me/experiences/{experienceId}`
+Field yang dapat diedit sesuai schema.
+Update milik user.
+DELETE `/api/me/experiences/{experienceId}`
+No body.
+Hapus milik user sesuai policy.
+Endpoint PUT/DELETE untuk skills dan experiences merupakan pelengkap yang diusulkan agar Profil Saya (U17) dapat melakukan edit/hapus. Sumber V3.0 secara eksplisit menyebut GET/POST untuk sebagian endpoint; metode tambahan perlu disetujui sebelum final.
+7.2 Career Exploration
+Method + endpoint
+Request
+Response / aturan
+POST `/api/career-exploration/sessions`
+activity_preferences[]; category_id/subcategory_id/group_id optional; search optional; explore_all/undecided state bila dipilih.
+201; session_id, created_at, filter_summary, results summary/pagination bila disepakati. Hasil tidak boleh memuat relevance score personal.
+GET `/api/career-exploration/results/{sessionId}`
+Path sessionId; pagination query opsional.
+Hasil snapshot eksplorasi milik user aktif; profesi Published; tidak ada personal score.
+7.3 Career Matching
+Matching menggunakan data profil yang tersimpan sebagai nilai awal; form dapat mengirim snapshot hasil tinjauan pengguna. Backend melakukan normalisasi, validasi kelengkapan, candidate selection, perhitungan relevansi, pemeriksaan syarat wajib terpisah, serta penyimpanan snapshot input, hasil, dan algorithm version.
+Method + endpoint
+Request
+Response / aturan
+POST `/api/career-matching/runs`
+`input_snapshot` berisi education[], skills[{skill_id, level, source}], experiences[], interests[], work_preferences[], optional location. Jangan kirim user_id.
+201; run_id, algorithm_version, results[] hingga 5 utama, explanations, supporting_skills, gaps, requirement_status.
+GET `/api/career-matching/runs/{runId}`
+Path runId.
+Hasil snapshot run milik user; hasil lama tidak berubah walau profil/master/algoritma berubah.
+KEPUTUSAN TERBUKA  Nama field detail input_snapshot, skala level, kriteria minimum kelengkapan, metode/bobot matching dan bentuk label/score wajib dikunci oleh Project Lead + BE-02. Payload di atas adalah struktur usulan, bukan rumus matching final.
+7.4 Readiness dan Skill Gap
+Method + endpoint
+Request
+Response / aturan
+POST `/api/readiness/analyses`
+occupation_id; optional source_run_id atau input reference jika dibutuhkan.
+201; readiness_id, supporting_education/skills/experience, gaps, requirement_status[] terpisah.
+POST `/api/skill-gap/analyses`
+occupation_id; optional matching_run_id/readiness_id sesuai alur yang disetujui.
+201; analysis_id, occupation, items[]: skill, current_level nullable, target_level, status, priority, first_action.
+Backend adalah sumber otoritatif untuk readiness dan gap. Frontend hanya menampilkan hasil. Unknown tidak boleh diubah menjadi level nol; status wajib tidak boleh digabung dengan skor relevansi.
+8. SUPPORTING API: EDUCATION, SKILL DEVELOPMENT, WORKPLACE
+Method + endpoint
+Akses
+Response minimum
+GET `/api/occupations/{occupationId}/education-paths`
+Guest/User sesuai visibility data
+Daftar jalur Formal, Relevant, Alternative; type, required/recommended, description, rationale, source, verified_at bila tersedia.
+GET `/api/occupations/{occupationId}/skill-development-guides`
+Guest/User sesuai visibility data
+Skill priority, target_level, rationale, learning_objective, suggested_activity, practice_task/project, resource references.
+GET `/api/occupations/{occupationId}/workplaces`
+Guest/User sesuai visibility data
+Industry, workplace_type, relevance_reason, typical_activities. Informasi bukan lowongan.
+GET `/api/skills`
+User/Admin bila diperlukan oleh selector
+Master skill aktif/Published sesuai use case; kategori dan framework level.
+GET `/api/skills/{skillId}`
+User/Admin
+Detail skill dan definisi level yang disetujui.
+8.1 Aturan sumber dan kualitas
+Sumber belajar adalah referensi informatif; CareerPath bukan marketplace kursus.
+Jangan mengirim harga, checkout, tombol beli, atau klaim kualitas tanpa sumber.
+Pendidikan formal wajib dipisahkan dari pendidikan relevan/disarankan/alternatif.
+Workplace adalah jenis industri/lingkungan kerja, bukan daftar perusahaan yang sedang merekrut.
+Jika source/verified_at tidak tersedia, tampilkan status belum tersedia; jangan mengarang URL atau tanggal.
+9. ROADMAP, SAVED CAREERS, DAN ANALYSIS HISTORY
+9.1 Roadmap
+Method + endpoint
+Request
+Response / ownership
+GET `/api/me/roadmaps`
+Query pagination/status opsional.
+Daftar roadmap personal milik user.
+POST `/api/me/roadmaps`
+occupation_id; source_analysis_id optional; selected_priorities optional bila disetujui.
+201; user_roadmap_id, occupation, ordered stages, progress summary.
+GET `/api/me/roadmaps/{roadmapId}`
+Path roadmapId.
+Detail roadmap personal dan stages; ownership wajib diperiksa.
+PATCH `/api/me/roadmaps/{roadmapId}/stages/{stageId}`
+`status`: Belum Dimulai | Sedang Berjalan | Selesai.
+Status/progress stage tersimpan; backend memeriksa stage termasuk roadmap milik user.
+DELETE `/api/me/roadmaps/{roadmapId}`
+No body; hanya jika aksi hapus tersedia/disetujui.
+Belum ada keputusan final mengenai penghapusan roadmap; jangan implementasikan sebelum disetujui.
+9.2 Saved Careers
+Method + endpoint
+Request
+Response
+GET `/api/me/saved-careers`
+page/per_page optional.
+Daftar profesi tersimpan milik user.
+POST `/api/me/saved-careers`
+occupation_id.
+201; saved career. Duplicate menghasilkan response yang konsisten (409 atau 200) sesuai keputusan BE-01.
+DELETE `/api/me/saved-careers/{occupationId}`
+Path occupationId.
+Menghapus simpan milik user; konfirmasi dilakukan di UI sebelum request.
+9.3 Analysis History
+Method + endpoint
+Query/path
+Response
+GET `/api/me/analysis-history`
+type, date_from, date_to, page, per_page.
+Daftar kronologis eksplorasi/readiness/matching/skill_gap, input_summary, created_at, algorithm_version bila relevan.
+GET `/api/me/analysis-history/{snapshotId}`
+Path snapshotId.
+Detail snapshot dan referensi hasil asli; tidak menghitung ulang hasil lama.
+GET detail history merupakan perluasan usulan untuk memenuhi kebutuhan membuka ulang hasil snapshot. Snapshot lama tidak boleh berubah diam-diam setelah profil, data master, atau aturan matching berubah.
+10. AI ASSISTANT API
+Method + endpoint
+Request
+Response / aturan
+POST `/api/ai/conversations`
+context_type optional; context_id optional; title optional.
+201; conversation_id, created_at, context summary bila aman.
+GET `/api/ai/conversations`
+Pagination optional.
+Daftar percakapan milik user.
+GET `/api/ai/conversations/{conversationId}`
+Path conversationId.
+Percakapan dan pesan milik user sesuai retention policy.
+POST `/api/ai/conversations/{conversationId}/messages`
+`message` string; context references bila disepakati.
+201; user_message, assistant_answer, citations/context_refs, provider_status, created_at.
+10.1 Batasan AI
+AI hanya menjelaskan data CareerPath yang disediakan backend.
+AI tidak menghitung atau mengubah matching score, skill gap, readiness, syarat profesi, atau status roadmap.
+AI tidak mengarang profesi, level target, sumber belajar, lisensi, atau status rekrutmen.
+Jika provider tidak tersedia, fallback harus jujur dan tidak boleh diklaim sebagai AI live.
+API key/provider secret hanya berada di backend.
+Provider, model, timeout, retry, fallback, dan retensi percakapan masih OPEN; jangan mengunci sebelum Project Lead menyetujui.
+11. ADMIN API DAN CONTENT GOVERNANCE
+Semua endpoint `/api/admin/*` memerlukan autentikasi dan permission server-side. Role Admin/Curator serta matriks granularnya masih harus disetujui. Endpoint admin tidak boleh dianggap terbuka hanya karena menu disembunyikan di frontend.
+11.1 Dashboard dan taxonomy
+Method + endpoint
+Fungsi
+Aturan
+GET `/api/admin/dashboard`
+Ringkasan kerja admin/review queue.
+Hanya data yang diperlukan; bukan statistik dekoratif.
+GET/POST `/api/admin/categories`
+List dan create kategori.
+Validasi code uniqueness dan status.
+GET/PUT `/api/admin/categories/{id}`
+Detail/update kategori.
+Perubahan hierarki memvalidasi relasi.
+POST `/api/admin/categories/{id}/archive`
+Arsip kategori.
+Tidak melakukan hard delete; dampak ke child data ditangani policy.
+GET/POST `/api/admin/subcategories`
+List/create subkategori.
+Harus menunjuk category yang valid.
+GET/PUT `/api/admin/subcategories/{id}`
+Detail/update subkategori.
+Parent-child relation tervalidasi.
+GET/POST `/api/admin/occupation-groups`
+List/create grup profesi.
+Harus menunjuk subcategory yang valid.
+GET/PUT `/api/admin/occupation-groups/{id}`
+Detail/update grup.
+Relasi taxonomy tervalidasi.
+11.2 Occupations dan requirements
+Method + endpoint
+Fungsi
+Aturan
+GET/POST `/api/admin/occupations`
+Daftar/create profesi.
+Draft/Review/Published/Archived; sumber dapat ditelusuri.
+GET/PUT `/api/admin/occupations/{id}`
+Detail/update profesi.
+Validasi taxonomy dan field wajib.
+POST `/api/admin/occupations/{id}/archive`
+Arsip profesi.
+Tidak hard delete; tidak dipakai matching baru.
+GET/PUT `/api/admin/occupations/{id}/requirements`
+Membaca/mengatur pendidikan, skill, pengalaman.
+Required terpisah dari Recommended; target level dari skill framework.
+GET/POST `/api/admin/skills`
+List/create skill.
+Cek duplikasi sebelum create.
+GET/PUT `/api/admin/skills/{id}`
+Detail/update skill.
+Definisi framework level konsisten.
+GET/POST `/api/admin/education-programs`
+Master pendidikan/program.
+Validasi tipe Formal/Relevant/Alternative sesuai mapping.
+GET/POST `/api/admin/industries`
+Master industri.
+Kode dan nama unik sesuai aturan.
+GET/POST `/api/admin/workplace-types`
+Jenis tempat kerja.
+Relasi industri tervalidasi.
+GET/POST `/api/admin/occupation-workplace-mappings`
+Pemetaan profesi-tempat kerja.
+Sertakan relevance_reason/source.
+11.3 Roadmap, guide, source, dan review
+Method + endpoint
+Fungsi
+Aturan
+GET/POST `/api/admin/roadmaps`
+List/create roadmap reference.
+Roadmap memiliki occupation target dan versi/status.
+GET/PUT `/api/admin/roadmaps/{id}`
+Detail/update roadmap.
+Perubahan sequence tervalidasi.
+GET/POST `/api/admin/roadmaps/{id}/stages`
+List/create stages.
+Urutan, objective, skill, practice, resource.
+PUT `/api/admin/roadmap-stages/{stageId}`
+Update stage.
+Jangan mengubah stage roadmap personal user secara tidak sengaja.
+GET/POST `/api/admin/skill-development-guides`
+List/create guide.
+Skill, target level, tujuan, latihan/proyek dan sumber.
+GET/POST `/api/admin/learning-resources`
+List/create resource.
+URL/provider/source; informatif bukan jualan.
+GET/POST `/api/admin/data-sources`
+List/create source.
+source_name/type/url; verifikasi bila tersedia.
+GET `/api/admin/reviews`
+Review queue.
+Hanya reviewer yang berizin.
+POST `/api/admin/reviews/{reviewId}/approve`
+Approve/publish setelah review.
+Catat actor, timestamp, publication history.
+POST `/api/admin/reviews/{reviewId}/return`
+Mengembalikan data untuk revisi.
+Catatan wajib/clear.
+POST `/api/admin/reviews/{reviewId}/archive`
+Arsipkan record.
+Tidak hard delete.
+GET `/api/admin/publication-history`
+Riwayat perubahan status.
+Read-only.
+11.4 Users dan audit logs
+Method + endpoint
+Fungsi
+Aturan
+GET `/api/admin/users`
+Pencarian dan pagination user.
+Data personal minimal; hanya permission berizin.
+PATCH `/api/admin/users/{userId}/status`
+Aktif/nonaktif akun.
+Status dan alasan dicatat; tidak menerima role arbitrer dari UI.
+GET `/api/admin/audit-logs`
+Daftar activity log.
+Read-only; filter type/date/actor bila authorized.
+GET `/api/admin/audit-logs/{logId}`
+Detail audit log.
+Tidak ada endpoint edit/delete audit.
+12. EXCEL IMPORT API
+Method + endpoint
+Request
+Perilaku
+GET `/api/admin/imports/template`
+Authenticated + permission.
+Mengunduh template `.xlsx` resmi.
+POST `/api/admin/imports`
+multipart/form-data: `file`.
+Upload file; batch status Uploaded; master data belum berubah.
+POST `/api/admin/imports/{batchId}/validate`
+Path batchId.
+Validasi extension/MIME/size, template version, sheet, header, data types, unique code, duplikasi, FK.
+GET `/api/admin/imports/{batchId}/preview`
+Path batchId.
+Ringkasan valid/error/warning/duplicate per sheet dan detail row/column.
+POST `/api/admin/imports/{batchId}/commit`
+Konfirmasi commit dan mode bila mode disepakati.
+Commit transaction all-or-nothing; ditolak jika critical error; hasil tidak auto-publish.
+GET `/api/admin/imports/{batchId}`
+Path batchId.
+Status, actor, timestamp, file label, counts.
+GET `/api/admin/imports/{batchId}/error-report`
+Path batchId.
+Unduh laporan error sesuai format yang dipilih.
+12.1 Upload request
+POST /api/admin/importsContent-Type: multipart/form-data file = [CareerPath_Master_Data_Template_V3.xlsx]
+12.2 Import safety rules
+Hanya file dan MIME yang diizinkan; `.xlsm` dan tipe lain ditolak sesuai kebijakan template.
+Batas ukuran file, jumlah sheet, dan jumlah baris belum dikunci; jangan hardcode nilai placeholder ke kontrak produksi.
+Validasi dilakukan sebelum commit; commit nonaktif bila ada error kritis.
+Gunakan staging yang terisolasi per batch dan transaksi database all-or-nothing.
+Sheet kosong tidak berarti menghapus record.
+Hasil import masuk Draft/Review, bukan Published otomatis.
+File original disimpan di storage privat; jangan mengeksekusi macro/formula.
+13. PEMETAAN API TERHADAP 46 FRAME
+Satu frame tidak sama dengan satu endpoint. Beberapa frame memakai endpoint yang sama, dan beberapa frame hanya membutuhkan route/state frontend. Pemetaan berikut membantu tim menghindari API yang dibuat ganda.
+Frame
+Nama
+API yang digunakan
+Owner integrasi
+P00
+Design System Board
+Tidak ada API domain; hanya config/token/komponen dev-only.
+FE-01
+P01
+Landing Page
+GET categories/featured occupations bila konten dinamis digunakan.
+FE-01 + BE-01
+P02
+Explore Fields
+GET `/api/public/categories`.
+FE-01 + BE-01
+P03
+Field Explorer
+GET `/categories/{id}/children`; GET `/subcategories/{id}/groups` (proposed).
+FE-01 + BE-01
+P04
+Profession Directory
+GET `/api/public/occupations` + filters/pagination.
+FE-01 + BE-01
+P05
+Profession Detail
+GET `/api/public/occupations/{id}`.
+FE-01 + BE-01
+P06
+Login
+POST `/api/auth/login`.
+FE-01 + BE-01
+P07
+Register
+POST `/api/auth/register`.
+FE-01 + BE-01
+U01
+Onboarding
+GET/PUT `/api/me/profile`.
+FE-02 + BE-02
+U02
+Dashboard
+GET `/api/me`; dashboard aggregate endpoint optional/proposed.
+FE-02 + BE-02
+U03
+Work Activity Preferences
+Profile preference read/write; selection can remain local until submit.
+FE-02 + BE-02
+U04
+Hierarchical Career Filter
+Public taxonomy endpoints.
+FE-02 + BE-01
+U05
+Exploration Results
+POST exploration session; GET result session.
+FE-02 + BE-02
+U06
+Career Goal Readiness
+POST `/api/readiness/analyses`.
+FE-02 + BE-02
+U07
+Career Matching Form
+GET profile/skills/experiences; update if user edits profile.
+FE-02 + BE-02
+U08
+Matching Review
+Review state local; start invokes POST matching run.
+FE-02 + BE-02
+U09
+Matching Results
+GET `/api/career-matching/runs/{id}`.
+FE-02 + BE-02
+U10
+Workplace Recommendations
+GET `/api/occupations/{id}/workplaces`.
+FE-02 + BE-02
+U11
+Skill Gap
+POST `/api/skill-gap/analyses` or GET existing analysis result if created.
+FE-02 + BE-02
+U12
+Education Path
+GET `/api/occupations/{id}/education-paths`.
+FE-02 + BE-02
+U13
+Skill Development
+GET `/api/occupations/{id}/skill-development-guides`.
+FE-02 + BE-02
+U14
+Roadmap
+GET/POST `/api/me/roadmaps`; GET detail; PATCH stage status.
+FE-02 + BE-02
+U15
+Saved Careers
+GET/POST/DELETE `/api/me/saved-careers`.
+FE-02 + BE-02
+U16
+Analysis History
+GET `/api/me/analysis-history`; GET snapshot detail (proposed).
+FE-02 + BE-02
+U17
+My Profile
+GET/PUT profile; GET/POST/PUT/DELETE skills and experiences.
+FE-02 + BE-02
+U18
+AI Assistant
+POST conversation; GET conversation; POST message.
+FE-02 + BE-02
+A01
+Admin Overview
+GET `/api/admin/dashboard`.
+FE-01/FE-02 + BE-01
+A02
+Category Management
+Admin categories/subcategories/groups CRUD + archive.
+FE owner per DOC-05 + BE-01
+A03
+Occupation Management
+GET/POST `/api/admin/occupations`.
+FE owner per DOC-05 + BE-01
+A04
+Occupation Form
+GET/PUT occupation detail.
+FE owner per DOC-05 + BE-01
+A05
+Occupation Requirements
+GET/PUT occupation requirements.
+FE owner per DOC-05 + BE-01
+A06
+Skill Management
+Admin skills CRUD.
+FE owner per DOC-05 + BE-01
+A07
+Education Management
+Admin education programs CRUD.
+FE owner per DOC-05 + BE-01
+A08
+Industry & Workplace
+Admin industries/workplace types CRUD.
+FE owner per DOC-05 + BE-01
+A09
+Occupation-Workplace Mapping
+Admin occupation-workplace mapping API.
+FE owner per DOC-05 + BE-01
+A10
+Roadmap Management
+Admin roadmaps CRUD/list.
+FE owner per DOC-05 + BE-01
+A11
+Roadmap Form
+Admin roadmap stages CRUD/reorder if supported.
+FE owner per DOC-05 + BE-01
+A12
+Learning Resources & Guides
+Admin guide/resource CRUD.
+FE owner per DOC-05 + BE-01
+A13
+Data Sources & Verification
+Admin data sources/verification API.
+FE owner per DOC-05 + BE-01
+A14
+Content Review & Publication
+Admin reviews, approve, return, archive, publication history.
+FE owner per DOC-05 + BE-01
+A15
+User Management
+Admin users list/status update.
+FE owner per DOC-05 + BE-01
+A16
+Activity Logs
+GET audit logs only.
+FE owner per DOC-05 + BE-01
+A17
+Import Data
+GET template; POST upload batch.
+FE owner per DOC-05 + BE-01
+A18
+Import Preview & Validation
+POST validate; GET preview; POST commit.
+FE owner per DOC-05 + BE-01
+A19
+Import Result
+GET batch detail/result; GET error report.
+FE owner per DOC-05 + BE-01
+A20
+Import History
+GET imports collection/history.
+FE owner per DOC-05 + BE-01
+ADMIN FRAME OWNERSHIP  Pembagian detail A01–A20 antara FE-01 dan FE-02 masih harus ditetapkan secara spesifik di DOC-05 Task Management. Label “FE owner per DOC-05” bukan izin bagi dua anggota untuk mengubah file yang sama.
+14. OWNERSHIP DAN ATURAN INTEGRASI
+14.1 Ownership kontrak
+Area
+Owner utama
+Reviewer/kolaborator
+API route naming dan contract version
+BE-01 / Anggota 3
+FE-01, FE-02, BE-02, Project Lead
+Auth, role, middleware, Sanctum mode
+BE-01 / Anggota 3
+Project Lead + FE-01
+Profile/exploration/matching/readiness/skill gap/roadmap/history/AI
+BE-02 / Anggota 4
+BE-01 + FE-02
+Public catalog/taxonomy/admin governance/import
+BE-01 / Anggota 3
+BE-02 + FE owner per DOC-05
+Shared API client/types/error handler
+FE-01 / Anggota 1
+FE-02 + BE-01
+User pages and feature API integration
+FE-02 / Anggota 2
+FE-01 + BE-02
+Postman collection/environment
+BE-01; endpoint tests by BE-02
+FE-01 for integration smoke
+14.2 Aturan anti-collision
+Satu endpoint memiliki satu backend owner utama dan satu reviewer; bantuan tidak memindahkan ownership tanpa persetujuan.
+Satu file migration/schema bersama memiliki satu pemilik utama. Migration BE-02 harus direview BE-01 sebelum merge.
+Frontend menggunakan satu API client dan satu tempat untuk base URL, auth header/cookie, response parsing, dan error mapping.
+Jangan menulis URL endpoint berulang di komponen; gunakan service fungsi berdasarkan domain.
+Jangan menambah field/endpoint berdasarkan tebakan AI. Buat open decision dan minta persetujuan.
+Perubahan response breaking harus mengubah versi kontrak/changelog dan mengabari semua consumer.
+Gunakan branch masing-masing anggota dan pull request/review sebelum merge ke `main`.
+14.3 API client frontend (konsep)
+src/  api/    client.ts          # base URL, auth, response/error parsing    endpoints.ts       # endpoint constants atau service map    types.ts           # shared API DTO types    services/      auth.api.ts      public-careers.api.ts      profile.api.ts      exploration.api.ts      matching.api.ts      development.api.ts      roadmap.api.ts      admin.api.ts      import.api.ts
+Struktur ini merupakan usulan pengelompokan. Ikuti struktur frontend yang telah dipilih FE-01 selama hasilnya mempertahankan satu sumber kontrak dan tidak menduplikasi konfigurasi API.
+14.4 Backend Laravel (konsep)
+routes/api.phpapp/Modules/  Authentication/  UserProfile/  CareerTaxonomy/  OccupationCatalog/  CareerExploration/  CareerMatching/  ReadinessSkillGap/  SkillDevelopment/  Roadmap/  SavedHistory/  AdminContent/  ExcelImport/  AiAssistant/app/Http/Resources/       # response transformation bila digunakanapp/Http/Requests/        # request validationapp/Policies/             # role/ownership policies
+Modular monolith merupakan arah DOC-03. Nama folder dan kelas final dapat menyesuaikan repository, tetapi domain boundary dan ownership harus tetap jelas.
+15. POSTMAN COLLECTION DAN PENGUJIAN
+15.1 Environment Postman
+Variable
+Isi
+Catatan
+base_url
+`http://localhost:[port]/api`
+Port final ditetapkan di Technical Readiness.
+auth_mode
+`[bearer|stateful]`
+Pilih satu setelah keputusan Sanctum.
+access_token
+`[secret runtime]`
+Jangan commit nilai token.
+user_id
+`[runtime id]`
+Untuk validasi ownership hanya pada data test.
+occupation_id
+`[runtime id]`
+Diperoleh dari response katalog.
+matching_run_id
+`[runtime id]`
+Diperoleh dari POST matching.
+15.2 Urutan smoke test API
+Urutan
+Test
+Expected result
+Owner
+1
+Guest GET categories
+200; hanya Published.
+BE-01
+2
+Guest GET occupations + pagination
+200; search/filter berjalan.
+BE-01
+3
+Guest GET occupation detail
+200; detail Published.
+BE-01
+4
+Guest GET /api/me
+401.
+BE-01
+5
+Register/login/logout
+Status sesuai auth mode; logout mencabut sesi/token.
+BE-01
+6
+User profile GET/PUT
+200; hanya profil sendiri.
+BE-02
+7
+Exploration session
+201; hasil tanpa score personal.
+BE-02
+8
+Matching run + GET result
+201/200; reasons dan version dari backend.
+BE-02
+9
+Skill gap analysis
+200/201; Unknown berbeda dari 0.
+BE-02
+10
+Roadmap update
+200; status tersimpan, ownership dicek.
+BE-02
+11
+Admin unauthenticated/unauthorized
+401/403; tidak ada data admin bocor.
+BE-01
+12
+Import invalid/critical error
+Ditolak; tidak ada partial commit.
+BE-01 + BE-02
+15.3 Test case lintas integrasi
+CORS preflight dari origin frontend yang telah diizinkan.
+API client menangani 401, 403, 404, 409, 422, 429, dan 500 secara konsisten.
+Form errors dipetakan ke field form yang sesuai.
+List endpoint mendukung empty, pagination, dan pencarian sesuai kontrak.
+Token/cookie tidak tercetak di console, error toast, analytics, atau commit.
+Guest tidak dapat membaca data Draft/Review/Archived.
+User A tidak dapat membaca roadmap, conversation, saved item, profile, atau history User B.
+Admin audit log dapat dibaca tetapi tidak memiliki endpoint mutasi.
+16. KEPUTUSAN TERBUKA, RISIKO, DAN APPROVAL
+ID
+Keputusan terbuka
+Owner keputusan
+Dampak
+API-OD-01
+Mode Sanctum: Bearer atau stateful cookie; lifetime, storage, logout/revocation.
+Project Lead + BE-01
+Semua endpoint protected, CORS, API client, Postman.
+API-OD-02
+Role Admin/Curator dan matriks permission per endpoint.
+Project Lead + BE-01
+A01–A20, middleware/policy.
+API-OD-03
+Format final identifier, field casing, dan nullable rules.
+BE-01 + FE-01
+Semua schema/TypeScript DTO.
+API-OD-04
+Skill level framework: rentang dan label tiap level.
+Project Lead + BE-02 + FE-02
+Profile, matching, skill gap, U13.
+API-OD-05
+Metode/bobot matching, label/score, algorithm version, evaluation profile.
+Project Lead + BE-02
+POST/GET matching, U09.
+API-OD-06
+Minimum data completeness untuk menjalankan matching.
+Project Lead + BE-02
+U08, 422/business validation.
+API-OD-07
+Final schema tabel/FK/index serta migration order.
+BE-01 + BE-02
+Semua endpoint domain.
+API-OD-08
+Batas upload/row/sheet, template Excel, mode import, error report format.
+BE-01 + BE-02
+A17–A20.
+API-OD-09
+AI provider/model, timeout/retry/fallback, retention.
+Project Lead + BE-02
+U18.
+API-OD-10
+Base URL, port, CORS origins, hosting/demo.
+FE-01 + BE-01
+API client, preflight, demo.
+API-OD-11
+Final API detail for dashboard aggregate, snapshot detail, delete/archive semantics.
+FE-01 + BE-01 + BE-02
+U02, U16, Admin.
+API-OD-12
+Izin tertulis penggunaan kode/repository backend lama.
+Project Lead
+Integritas kompetisi; jangan gunakan kode sebelum izin.
+16.1 Risiko yang harus dipantau
+Risiko
+Dampak
+Mitigasi
+API berubah setelah coding paralel
+Integrasi gagal dan perlu rewrite.
+Contract freeze; perubahan melalui gate + changelog.
+Sanctum mode tidak diputuskan
+Login/CORS gagal.
+Selesaikan API-OD-01 dan smoke test auth pertama.
+Schema dimiliki dua anggota
+Migration conflict.
+BE-01 approver; satu migration owner per domain.
+Matching belum ada aturan teruji
+Hasil tidak masuk akal/menyesatkan.
+Tutup API-OD-05; label saja bila score belum sah.
+Admin permission belum jelas
+Data privat dapat terbuka.
+Default deny; tutup API-OD-02 sebelum Admin API.
+24 jam terlalu padat
+Endpoint sebagian dan halaman tidak terintegrasi.
+Milestone, checkpoint 2 jam, acceptance per frame, eskalasi blocker.
+Penggunaan kode lama tidak diizinkan
+Risiko sanksi.
+Minta persetujuan tertulis dan patuhi keputusan panitia.
+16.2 Persetujuan kontrak
+DOC-04 menjadi API Contract tunggal setelah keputusan yang menghambat implementasi endpoint terkait ditutup dan disetujui. Persetujuan tidak harus menunggu keputusan AI/Import jika modul tersebut belum dikerjakan, tetapi endpoint terkait tidak boleh dibangun berdasarkan asumsi.
+[ ] Kontrak endpoint dan response telah dibaca oleh FE-01, FE-02, BE-01, dan BE-02.
+[ ] Sanctum mode serta role/permission yang diperlukan oleh task awal telah ditetapkan.
+[ ] Field nullable, skill level, matching rules, dan pagination yang diperlukan untuk task aktif telah disepakati.
+[ ] Perubahan setelah approval wajib dicatat dalam changelog dan diberitahukan kepada seluruh anggota.
+Peran
+Nama
+Status / tanggal
+Project Lead
+____________________________
+Belum disetujui
+FE-01 / Anggota 1
+____________________________
+Belum disetujui
+FE-02 / Anggota 2
+____________________________
+Belum disetujui
+BE-01 / Anggota 3
+____________________________
+Belum disetujui
+BE-02 / Anggota 4
+____________________________
+Belum disetujui
+LAMPIRAN A. CONTOH PAYLOAD END-TO-END
+A1. Public occupation list
+GET /api/public/occupations?search=data&page=1&per_page=20Accept: application/json 200 OK{  "data": [    {      "id": 12,      "name": "Data Analyst",      "slug": "data-analyst",      "category": { "id": 5, "name": "Teknologi dan Digital" },      "short_description": "Menganalisis data untuk mendukung keputusan."    }  ],  "message": "Daftar profesi berhasil diambil",  "meta": { "current_page": 1, "per_page": 20, "total": 1, "last_page": 1 },  "request_id": "req_demo_001"}
+A2. Matching run
+POST /api/career-matching/runs{  "input_snapshot": {    "education": [{ "level": "S1", "field": "Teknik Informatika" }],    "skills": [      { "skill_id": 21, "level": 2, "source": "self_reported" },      { "skill_id": 22, "level": null, "source": "self_reported" }    ],    "experiences": [{ "type": "project", "description": "Membuat website" }],    "interests": ["Teknologi dan Digital"],    "work_preferences": ["analitis dan berpikir"]  }} 201 Created{  "data": {    "run_id": 501,    "algorithm_version": "[approved-version]",    "results": [      {        "occupation": { "id": 12, "name": "Data Analyst" },        "relevance_label": "Relevan",        "relevance_score": null,        "reasons": ["Minat terkait bidang profesi"],        "supporting_skills": [],        "gaps": [],        "requirement_status": []      }    ]  },  "message": "Analisis berhasil dibuat",  "meta": {},  "request_id": "req_demo_002"}
+Payload di atas hanya contoh bentuk kontrak. `skill_id`, level, label relevansi, alasan, dan algorithm_version harus berasal dari data/aturan yang disetujui. Contoh bukan klaim bahwa hasil tertentu pasti muncul.
+A3. Skill gap analysis
+POST /api/skill-gap/analyses{  "occupation_id": 12,  "source_run_id": 501} 201 Created{  "data": {    "analysis_id": 701,    "occupation": { "id": 12, "name": "Data Analyst" },    "items": [      {        "skill": { "id": 22, "name": "SQL" },        "current_level": null,        "target_level": 3,        "status": "Belum Ada Informasi",        "priority": "[from-master-data]",        "first_action": "Konfirmasi tingkat penguasaan SQL."      }    ]  },  "message": "Skill gap berhasil dianalisis",  "meta": {},  "request_id": "req_demo_003"}
+A4. Update roadmap stage
+PATCH /api/me/roadmaps/801/stages/3{  "status": "Sedang Berjalan"} 200 OK{  "data": {    "roadmap_id": 801,    "stage_id": 3,    "status": "Sedang Berjalan",    "updated_at": "2026-12-06T08:15:00+07:00"  },  "message": "Progres roadmap diperbarui",  "meta": {},  "request_id": "req_demo_004"}
+A5. Import validate and preview
+POST /api/admin/imports/900/validate 200 OK{  "data": {    "batch_id": 900,    "status": "Validated",    "summary": { "valid": 15, "warning": 1, "error": 0, "duplicate": 0 },    "can_commit": true  },  "message": "Validasi selesai",  "meta": {},  "request_id": "req_demo_005"}
+Angka pada contoh import adalah data ilustrasi. Schema detail per sheet, nilai status batch, mode tambah/perbarui, ukuran file, dan format laporan error harus dikunci oleh BE-01/BE-02 sebelum implementasi.
+LAMPIRAN B. CHECKLIST IMPLEMENTASI KONTRAK
+[ ] Project Lead menyetujui DOC-04 dan daftar open decisions yang relevan.
+[ ] BE-01 mengunci Sanctum mode, route groups, middleware, response envelope, status code, dan pagination.
+[ ] BE-01 dan BE-02 menyepakati migration schema, ID type, FK, nullable, serta migration order.
+[ ] FE-01 dan FE-02 menyetujui TypeScript DTO dan satu API client bersama.
+[ ] Postman environment dibuat tanpa menyimpan secret/token dalam repository.
+[ ] Public API hanya mengeluarkan Published data.
+[ ] Protected API sudah diuji dengan Guest, User, dan Admin.
+[ ] Ownership test untuk data User A vs User B lulus.
+[ ] Matching dan skill gap mengembalikan status dari backend; Unknown tidak menjadi 0.
+[ ] Error validation dapat dipetakan ke form frontend.
+[ ] Import API menolak file invalid dan tidak melakukan partial commit.
+[ ] API route inventory sudah dipetakan ke seluruh 46 frame.
+[ ] Perubahan contract dicatat pada changelog dan disosialisasikan ke empat anggota.
+[ ] Code Freeze dipatuhi; tidak ada perubahan kode setelah 6 Desember 2026 pukul 10.00 WIB.
+B3. Changelog
+Versi
+Tanggal
+Perubahan
+Status
+1.0
+4 Desember 2026
+Draft API Contract diturunkan dari DOC-01, DOC-03, Master V3.0, dan MASTER_PROMPT_UI_CareerPath. Memperinci endpoint, payload, response, akses, error, ownership, dan pengujian.
+DRAFT — PROJECT LEAD REVIEW
+B4. Catatan akhir
+Kontrak ini harus dibaca bersama DOC-01 Hackathon PRD, DOC-02 Design Specification, dan DOC-03 Technical Blueprint. Bila satu perubahan memengaruhi UI, schema, endpoint, auth, atau akses, semua dokumen terkait harus diperbarui dengan nomor versi yang dapat dilacak. API Contract bukan pengganti persetujuan Project Lead dan bukan otorisasi pre-build.
