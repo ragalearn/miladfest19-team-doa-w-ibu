@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminOccupationRequest;
 use App\Models\Occupation;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminOccupationController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -86,7 +95,22 @@ class AdminOccupationController extends Controller
 
     public function store(AdminOccupationRequest $request)
     {
-        $occupation = Occupation::create($request->validated());
+        $httpRequest = request();
+        $occupation = DB::transaction(function () use ($request, $httpRequest) {
+            $occupation = Occupation::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'occupation',
+                $occupation->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $occupation;
+        });
 
         return ApiResponse::success(
             $occupation,
@@ -98,6 +122,7 @@ class AdminOccupationController extends Controller
 
     public function update(AdminOccupationRequest $request, int $id)
     {
+        $httpRequest = request();
         $occupation = Occupation::find($id);
 
         if (! $occupation) {
@@ -108,7 +133,22 @@ class AdminOccupationController extends Controller
             );
         }
 
-        $occupation->update($request->validated());
+        $occupation = DB::transaction(function () use ($request, $httpRequest, $occupation, $id) {
+            $oldValues = $occupation->getAttributes();
+            $occupation->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'occupation',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $occupation->fresh();
+        });
 
         return ApiResponse::success(
             $occupation,

@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuditLogController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDataSourceController;
 use App\Http\Controllers\Admin\AdminGroupController;
 use App\Http\Controllers\Admin\AdminOccupationController;
 use App\Http\Controllers\Admin\AdminOccupationSkillController;
+use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\Admin\AdminSkillController;
 use App\Http\Controllers\Admin\AdminSubcategoryController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\PublicCategoryController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
@@ -118,4 +122,49 @@ Route::middleware([
     Route::put('/occupation-skills/{occupationSkill}', [AdminOccupationSkillController::class, 'update'])->name('admin.occupation-skills.update');
     Route::delete('/occupation-skills/{occupationSkill}', [AdminOccupationSkillController::class, 'destroy'])->name('admin.occupation-skills.destroy');
 
+});
+
+// A13 — Data Sources & Verification
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/data-sources')->group(function () {
+    Route::get('/', [AdminDataSourceController::class, 'index'])->name('admin.data-sources.index');
+    Route::get('/{dataSource}', [AdminDataSourceController::class, 'show'])->name('admin.data-sources.show');
+    Route::post('/', [AdminDataSourceController::class, 'store'])->name('admin.data-sources.store');
+    Route::put('/{dataSource}', [AdminDataSourceController::class, 'update'])->name('admin.data-sources.update');
+    Route::post('/{dataSource}/verify', [AdminDataSourceController::class, 'verify'])->name('admin.data-sources.verify');
+    Route::post('/{dataSource}/reject', [AdminDataSourceController::class, 'reject'])->name('admin.data-sources.reject');
+});
+
+// A14 — Review & Publication
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/review')->group(function () {
+    Route::get('/pending', [AdminReviewController::class, 'pending'])->name('admin.review.pending');
+    Route::post('/{entityType}/{id}/submit', [AdminReviewController::class, 'submit'])->name('admin.review.submit');
+    Route::post('/{entityType}/{id}/approve', [AdminReviewController::class, 'approve'])->name('admin.review.approve');
+    Route::post('/{entityType}/{id}/publish', [AdminReviewController::class, 'publish'])->name('admin.review.publish');
+    Route::post('/{entityType}/{id}/reject', [AdminReviewController::class, 'reject'])->name('admin.review.reject');
+    Route::post('/{entityType}/{id}/archive', [AdminReviewController::class, 'archive'])->name('admin.review.archive');
+});
+
+// A15 — User Management
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/users')->group(function () {
+    Route::get('/', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::get('/{id}', [AdminUserController::class, 'show'])->name('admin.users.show');
+    Route::put('/{id}/role', [AdminUserController::class, 'updateRole'])->name('admin.users.update-role');
+    Route::put('/{id}/status', [AdminUserController::class, 'updateStatus'])->name('admin.users.update-status');
+});
+
+// A16 — Audit Logs
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/audit-logs')->group(function () {
+    Route::get('/', [AdminAuditLogController::class, 'index'])->name('admin.audit-logs.index');
 });

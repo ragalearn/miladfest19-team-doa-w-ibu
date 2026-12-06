@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminOccupationSkillRequest;
 use App\Models\OccupationSkill;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminOccupationSkillController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -77,7 +86,22 @@ class AdminOccupationSkillController extends Controller
 
     public function store(AdminOccupationSkillRequest $request)
     {
-        $occupationSkill = OccupationSkill::create($request->validated());
+        $httpRequest = request();
+        $occupationSkill = DB::transaction(function () use ($request, $httpRequest) {
+            $occupationSkill = OccupationSkill::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'occupation_skill',
+                $occupationSkill->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $occupationSkill;
+        });
 
         return ApiResponse::success(
             $occupationSkill,
@@ -89,6 +113,7 @@ class AdminOccupationSkillController extends Controller
 
     public function update(AdminOccupationSkillRequest $request, int $id)
     {
+        $httpRequest = request();
         $occupationSkill = OccupationSkill::find($id);
 
         if (! $occupationSkill) {
@@ -99,7 +124,22 @@ class AdminOccupationSkillController extends Controller
             );
         }
 
-        $occupationSkill->update($request->validated());
+        $occupationSkill = DB::transaction(function () use ($request, $httpRequest, $occupationSkill, $id) {
+            $oldValues = $occupationSkill->getAttributes();
+            $occupationSkill->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'occupation_skill',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $occupationSkill->fresh();
+        });
 
         return ApiResponse::success(
             $occupationSkill,
@@ -109,6 +149,7 @@ class AdminOccupationSkillController extends Controller
 
     public function destroy(Request $request, int $id)
     {
+        $httpRequest = request();
         $occupationSkill = OccupationSkill::find($id);
 
         if (! $occupationSkill) {
@@ -119,7 +160,23 @@ class AdminOccupationSkillController extends Controller
             );
         }
 
-        $occupationSkill->delete();
+        $occupationSkill = DB::transaction(function () use ($httpRequest, $occupationSkill, $id) {
+            $oldValues = $occupationSkill->getAttributes();
+
+            $this->auditLogger->log(
+                'delete',
+                'occupation_skill',
+                $id,
+                $oldValues,
+                null,
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            $occupationSkill->delete();
+
+            return $occupationSkill;
+        });
 
         return ApiResponse::success(
             null,

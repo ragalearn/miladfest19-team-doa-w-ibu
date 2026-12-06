@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminCategoryRequest;
 use App\Models\OccupationCategory;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminCategoryController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -80,7 +89,22 @@ class AdminCategoryController extends Controller
 
     public function store(AdminCategoryRequest $request)
     {
-        $category = OccupationCategory::create($request->validated());
+        $httpRequest = request();
+        $category = DB::transaction(function () use ($request, $httpRequest) {
+            $category = OccupationCategory::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'occupation_category',
+                $category->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $category;
+        });
 
         return ApiResponse::success(
             $category,
@@ -92,6 +116,7 @@ class AdminCategoryController extends Controller
 
     public function update(AdminCategoryRequest $request, int $id)
     {
+        $httpRequest = request();
         $category = OccupationCategory::find($id);
 
         if (! $category) {
@@ -102,7 +127,22 @@ class AdminCategoryController extends Controller
             );
         }
 
-        $category->update($request->validated());
+        $category = DB::transaction(function () use ($request, $httpRequest, $category, $id) {
+            $oldValues = $category->getAttributes();
+            $category->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'occupation_category',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $category->fresh();
+        });
 
         return ApiResponse::success(
             $category,

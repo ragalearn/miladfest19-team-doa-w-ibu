@@ -39,7 +39,7 @@ class AdminSubcategoryRequest extends FormRequest
             'publication_status' => [
                 'nullable',
                 'string',
-                Rule::in(['draft', 'review', 'published', 'archived']),
+                Rule::in(['draft', 'review', 'approved', 'published', 'archived']),
             ],
         ];
     }

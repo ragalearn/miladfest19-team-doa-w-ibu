@@ -6,10 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminSkillRequest;
 use App\Models\Skill;
 use App\Modules\Shared\Http\Responses\ApiResponse;
+use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminSkillController extends Controller
 {
+    private AuditLogger $auditLogger;
+
+    public function __construct(AuditLogger $auditLogger)
+    {
+        $this->auditLogger = $auditLogger;
+    }
+
     public function index(Request $request)
     {
         $perPage = $request->query('per_page', 20);
@@ -75,7 +84,22 @@ class AdminSkillController extends Controller
 
     public function store(AdminSkillRequest $request)
     {
-        $skill = Skill::create($request->validated());
+        $httpRequest = request();
+        $skill = DB::transaction(function () use ($request, $httpRequest) {
+            $skill = Skill::create($request->validated());
+
+            $this->auditLogger->log(
+                'create',
+                'skill',
+                $skill->id,
+                null,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $skill;
+        });
 
         return ApiResponse::success(
             $skill,
@@ -87,6 +111,7 @@ class AdminSkillController extends Controller
 
     public function update(AdminSkillRequest $request, int $id)
     {
+        $httpRequest = request();
         $skill = Skill::find($id);
 
         if (! $skill) {
@@ -97,7 +122,22 @@ class AdminSkillController extends Controller
             );
         }
 
-        $skill->update($request->validated());
+        $skill = DB::transaction(function () use ($request, $httpRequest, $skill, $id) {
+            $oldValues = $skill->getAttributes();
+            $skill->update($request->validated());
+
+            $this->auditLogger->log(
+                'update',
+                'skill',
+                $id,
+                $oldValues,
+                $request->validated(),
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            return $skill->fresh();
+        });
 
         return ApiResponse::success(
             $skill,
@@ -107,6 +147,7 @@ class AdminSkillController extends Controller
 
     public function destroy(Request $request, int $id)
     {
+        $httpRequest = request();
         $skill = Skill::find($id);
 
         if (! $skill) {
@@ -127,7 +168,23 @@ class AdminSkillController extends Controller
             );
         }
 
-        $skill->delete();
+        $skill = DB::transaction(function () use ($httpRequest, $skill, $id) {
+            $oldValues = $skill->getAttributes();
+
+            $this->auditLogger->log(
+                'delete',
+                'skill',
+                $id,
+                $oldValues,
+                null,
+                $httpRequest->user()->id,
+                $httpRequest
+            );
+
+            $skill->delete();
+
+            return $skill;
+        });
 
         return ApiResponse::success(
             null,
