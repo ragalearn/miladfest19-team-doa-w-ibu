@@ -14,6 +14,7 @@ import {
 import {
   STATUS_DEFINITIONS,
   type CareerPathStatusKey,
+  type StatusDefinition,
   type StatusIconName,
   type StatusTone,
 } from '@/config/status'
@@ -57,9 +58,38 @@ function renderStatusIcon(icon: StatusIconName) {
 }
 
 export interface StatusLabelProps {
-  status: CareerPathStatusKey
+  status: string
   title?: string
   className?: string
+}
+
+const NEUTRAL_DEFINITION: StatusDefinition = {
+  label: 'Tidak Diketahui',
+  tone: 'neutral',
+  icon: 'circle',
+  description: 'Status tidak tersedia atau tidak dikenal.',
+}
+
+/**
+ * Normalize status key from backend (lowercase) or frontend (title case)
+ * into STATUS_DEFINITIONS key format.
+ */
+function normalizeStatusKey(status: string): string {
+  if (!status || typeof status !== 'string') return ''
+
+  const upper = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
+  return upper
+}
+
+function resolveDefinition(status: string): StatusDefinition {
+  // Try original key first (title case / multi-word Indonesian statuses)
+  const original = STATUS_DEFINITIONS[status as CareerPathStatusKey]
+  if (original) return original
+
+  // Fall back to normalized key (lowercase backend status -> title case)
+  const normalized = normalizeStatusKey(status)
+  const def = STATUS_DEFINITIONS[normalized as CareerPathStatusKey]
+  return def ?? NEUTRAL_DEFINITION
 }
 
 /**
@@ -67,11 +97,12 @@ export interface StatusLabelProps {
  * Always pairs an outline icon + text label (never conveys status by color alone).
  */
 export function StatusLabel({ status, title, className }: StatusLabelProps) {
-  const def = STATUS_DEFINITIONS[status]
+  const def = resolveDefinition(status)
+  const displayTitle = title ?? def.description
 
   return (
     <span
-      title={title ?? def.description}
+      title={displayTitle}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium leading-5 whitespace-nowrap',
         TONE_CLASSES[def.tone],

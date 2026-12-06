@@ -335,15 +335,36 @@ describe('FE-02 Admin A11-A20 (UI-First, API HOLD)', () => {
     expect(screen.queryByText('Admin Kurator')).toBeNull()
   })
 
-  it('A17 BulkImportPage: displays 17 sheets & placeholder size rule, rejects .xlsm, and allows valid .xlsx check (HOLD)', async () => {
+  it('A17 BulkImportPage: displays V3 11-sheet template info, enables real download, rejects .xlsm, and allows valid .xlsx check (upload HOLD)', async () => {
     const user = userEvent.setup()
     renderInAdminRouter(<BulkImportPage />, ROUTES.ADMIN_IMPORT)
 
-    expect(screen.getByText('00_README')).toBeInTheDocument()
-    expect(screen.getByText('16_learning_resources')).toBeInTheDocument()
+    // V3 template sheet names
+    expect(screen.getByText('Categories')).toBeInTheDocument()
+    expect(screen.getByText('Occupation Skills')).toBeInTheDocument()
+    expect(screen.getByText('Occupation Workplaces')).toBeInTheDocument()
     expect(
-      screen.getAllByText(/PLACEHOLDER/i).length,
-    ).toBeGreaterThan(0)
+      screen.queryByText('00_README'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('16_learning_resources'),
+    ).not.toBeInTheDocument()
+
+    // Download button is active (not HOLD)
+    const downloadBtn = screen.getByRole('button', {
+      name: /Unduh template resmi/i,
+    })
+    expect(downloadBtn).not.toBeDisabled()
+
+    // No old HOLD message for download
+    expect(
+      screen.queryByText(/Unduh template resmi \(.xlsx\) berstatus HOLD/i),
+    ).not.toBeInTheDocument()
+
+    // V3 limits displayed
+    expect(screen.getAllByText(/10 MB/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/5\.000/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/20\.000/).length).toBeGreaterThan(0)
 
     const fileInput = screen.getByLabelText(/Pilih file \.xlsx/i) as HTMLInputElement
     const invalidMacroFile = new File(['macro-data'], 'master-data.xlsm', {

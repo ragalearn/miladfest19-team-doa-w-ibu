@@ -29,6 +29,62 @@ describe('Shared UI Primitives', () => {
     expect(screen.getByText('Belum Dimiliki')).toBeInTheDocument()
   })
 
+  it('renders StatusLabel with lowercase status keys from backend', () => {
+    render(
+      <div>
+        <StatusLabel status="draft" />
+        <StatusLabel status="review" />
+        <StatusLabel status="published" />
+        <StatusLabel status="archived" />
+      </div>,
+    )
+
+    expect(screen.getByText('Draft')).toBeInTheDocument()
+    expect(screen.getByText('Review')).toBeInTheDocument()
+    expect(screen.getByText('Published')).toBeInTheDocument()
+    expect(screen.getByText('Archived')).toBeInTheDocument()
+  })
+
+  it('renders StatusLabel with title case status keys', () => {
+    render(
+      <div>
+        <StatusLabel status="Draft" />
+        <StatusLabel status="Review" />
+        <StatusLabel status="Published" />
+        <StatusLabel status="Archived" />
+      </div>,
+    )
+
+    expect(screen.getByText('Draft')).toBeInTheDocument()
+    expect(screen.getByText('Review')).toBeInTheDocument()
+    expect(screen.getByText('Published')).toBeInTheDocument()
+    expect(screen.getByText('Archived')).toBeInTheDocument()
+  })
+
+  it('renders StatusLabel with Approved status separate from Published', () => {
+    render(
+      <div>
+        <StatusLabel status="approved" />
+        <StatusLabel status="Published" />
+      </div>,
+    )
+
+    expect(screen.getByText('Disetujui')).toBeInTheDocument()
+    expect(screen.getByText('Published')).toBeInTheDocument()
+  })
+
+  it('renders neutral fallback for empty or unknown status without crashing', () => {
+    render(
+      <div>
+        <StatusLabel status="" />
+        <StatusLabel status="unknown-status" />
+        <StatusLabel status={undefined as unknown as string} />
+      </div>,
+    )
+
+    expect(screen.getAllByText('Tidak Diketahui').length).toBeGreaterThanOrEqual(3)
+  })
+
   it('renders FormField label and inline validation error', () => {
     render(
       <FormField id="email-field" label="Email" required error="Email wajib diisi">

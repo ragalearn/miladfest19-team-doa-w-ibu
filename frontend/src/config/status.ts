@@ -80,6 +80,12 @@ export const STATUS_DEFINITIONS = {
     icon: 'globe',
     description: 'Aktif dan tampil di katalog publik serta kandidat matching baru.',
   },
+  Approved: {
+    label: 'Disetujui',
+    tone: 'info',
+    icon: 'check-circle-2',
+    description: 'Telah disetujui kurator/admin dan siap dipublikasikan.',
+  },
   Archived: {
     label: 'Archived',
     tone: 'neutral',

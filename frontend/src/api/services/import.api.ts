@@ -1,4 +1,5 @@
 import { apiClient, buildApiUrl } from '@/api/client'
+import { getAuthToken } from '@/lib/storage'
 import { API_ENDPOINTS } from '@/api/endpoints'
 import type { OpaqueId, PaginationMeta } from '@/types/api'
 import type {
@@ -9,6 +10,53 @@ import type {
 export const importApi = {
   getTemplateDownloadUrl(): string {
     return buildApiUrl(API_ENDPOINTS.ADMIN.IMPORT_TEMPLATE)
+  },
+
+  async downloadTemplate(): Promise<Blob> {
+    const url = this.getTemplateDownloadUrl()
+    const token = getAuthToken()
+
+    const headers: HeadersInit = {
+      Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
+
+    let response: Response
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers,
+        credentials: 'omit',
+      })
+    } catch {
+      throw new Error('Gagal terhubung ke server saat mengunduh template.')
+    }
+
+    if (!response.ok) {
+      const message = await response.text().catch(() => '')
+      switch (response.status) {
+        case 401:
+          throw new Error('Sesi tidak valid. Silakan login kembali untuk mengunduh template.')
+        case 403:
+          throw new Error('Anda tidak memiliki izin untuk mengunduh template impor. Hanya admin yang diperbolehkan.')
+        case 404:
+          throw new Error('Template tidak ditemukan di server.')
+        case 500:
+          throw new Error('Server gagal menghasilkan template. Silakan coba lagi nanti.')
+        default:
+          throw new Error(`Gagal mengunduh template (${response.status}). ${message || ''}`)
+      }
+    }
+
+    const contentType = response.headers.get('Content-Type') ?? ''
+    if (!contentType.includes('spreadsheetml') && !contentType.includes('octet-stream')) {
+      throw new Error('Respon server bukan berkas Excel yang valid.')
+    }
+
+    return await response.blob()
   },
 
   getErrorReportDownloadUrl(batchId: OpaqueId): string {

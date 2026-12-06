@@ -390,9 +390,23 @@ export const adminApi = {
     )
   },
 
+  submitReview(entityType: string, reviewId: OpaqueId, note?: string) {
+    return apiClient.post<ReviewQueueItemDto>(
+      API_ENDPOINTS.ADMIN.REVIEW_SUBMIT(entityType, reviewId),
+      { note },
+    )
+  },
+
   approveReview(reviewId: OpaqueId, note?: string) {
     return apiClient.post<ReviewQueueItemDto>(
       API_ENDPOINTS.ADMIN.REVIEW_APPROVE(reviewId),
+      { note },
+    )
+  },
+
+  publishReview(entityType: string, reviewId: OpaqueId, note?: string) {
+    return apiClient.post<ReviewQueueItemDto>(
+      API_ENDPOINTS.ADMIN.REVIEW_PUBLISH(entityType, reviewId),
       { note },
     )
   },
