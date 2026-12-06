@@ -6,6 +6,9 @@ use App\Models\CareerMatchingResult;
 use App\Models\CareerRoadmap;
 use App\Models\LearningResource;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\RoadmapProgress;
 use App\Models\RoadmapStage;
 use App\Models\SavedCareer;
@@ -89,13 +92,59 @@ class Be02ContentTest extends TestCase
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->getJson('/api/saved-careers')->assertOk()->assertJsonCount(0, 'data');
 
-        $draft = Occupation::create(['name' => 'Draft Job', 'slug' => 'draft-job', 'status' => 'draft']);
+        $draftCategory = OccupationCategory::create([
+            'code' => 'cat-draft',
+            'name' => 'Category Draft',
+            'publication_status' => 'draft',
+        ]);
+        $draftSubcategory = OccupationSubcategory::create([
+            'category_id' => $draftCategory->id,
+            'code' => 'sub-draft',
+            'name' => 'Subcategory Draft',
+            'publication_status' => 'draft',
+        ]);
+        $draftGroup = OccupationGroup::create([
+            'subcategory_id' => $draftSubcategory->id,
+            'code' => 'grp-draft',
+            'name' => 'Group Draft',
+            'publication_status' => 'draft',
+        ]);
+        $draft = Occupation::create([
+            'group_id' => $draftGroup->id,
+            'code' => 'draft-job',
+            'name' => 'Draft Job',
+            'slug' => 'draft-job',
+            'publication_status' => 'draft',
+        ]);
         $this->postJson('/api/saved-careers', ['occupation_id' => $draft->id])->assertNotFound();
     }
 
     public function test_exploration_returns_published_without_personal_score(): void
     {
-        Occupation::create(['name' => 'Backend Hidden', 'slug' => 'backend-hidden', 'status' => 'draft']);
+        $hiddenCategory = OccupationCategory::create([
+            'code' => 'cat-hidden',
+            'name' => 'Category Hidden',
+            'publication_status' => 'draft',
+        ]);
+        $hiddenSubcategory = OccupationSubcategory::create([
+            'category_id' => $hiddenCategory->id,
+            'code' => 'sub-hidden',
+            'name' => 'Subcategory Hidden',
+            'publication_status' => 'draft',
+        ]);
+        $hiddenGroup = OccupationGroup::create([
+            'subcategory_id' => $hiddenSubcategory->id,
+            'code' => 'grp-hidden',
+            'name' => 'Group Hidden',
+            'publication_status' => 'draft',
+        ]);
+        Occupation::create([
+            'group_id' => $hiddenGroup->id,
+            'code' => 'backend-hidden',
+            'name' => 'Backend Hidden',
+            'slug' => 'backend-hidden',
+            'publication_status' => 'draft',
+        ]);
         $this->actingAs($this->demo(), 'sanctum');
 
         $this->postJson('/api/exploration-sessions', ['q' => 'Backend'])

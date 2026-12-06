@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['actor_id', 'action', 'entity_type', 'entity_id', 'old_values', 'new_values', 'request_id', 'ip_address', 'user_agent'])]
+#[Fillable(['actor_id', 'action', 'entity_type', 'entity_id', 'old_values', 'new_values', 'request_id', 'ip_address', 'user_agent', 'created_at'])]
 class AuditLog extends Model
 {
     use HasFactory;

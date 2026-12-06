@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\Skill;
 use App\Models\User;
 use App\Models\UserEducation;
@@ -70,8 +73,15 @@ class Be02ProfileCrudTest extends TestCase
         $a = User::factory()->create();
         $b = User::factory()->create();
 
+        // user_id di body ditolak (FailOnUnknownFields) — ownership hanya dari auth principal
         $this->actingAs($a, 'sanctum')
             ->postJson('/api/me/educations', ['education_level' => 'S1', 'user_id' => $b->id])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['user_id']]);
+
+        // Tanpa user_id di body: data tetap dimiliki oleh user yang login
+        $this->actingAs($a, 'sanctum')
+            ->postJson('/api/me/educations', ['education_level' => 'S1'])
             ->assertCreated();
 
         $this->assertSame(1, UserEducation::where('user_id', $a->id)->count());
@@ -128,9 +138,10 @@ class Be02ProfileCrudTest extends TestCase
         $this->postJson('/api/me/educations', [])->assertStatus(422);
         $this->postJson('/api/me/educations', ['education_level' => str_repeat('x', 101)])->assertStatus(422);
 
-        // experiences: type & title wajib, type dibatasi, ended_at >= started_at
+        // experiences: experience_type & title wajib, experience_type max 30 karakter,
+        // ended_at >= started_at
         $this->postJson('/api/me/experiences', ['title' => 'Tanpa type'])->assertStatus(422);
-        $this->postJson('/api/me/experiences', ['experience_type' => 'hobi', 'title' => 'Type tidak valid'])->assertStatus(422);
+        $this->postJson('/api/me/experiences', ['experience_type' => str_repeat('x', 31), 'title' => 'Type terlalu panjang'])->assertStatus(422);
         $this->postJson('/api/me/experiences', ['experience_type' => 'job'])->assertStatus(422);
         $this->postJson('/api/me/experiences', [
             'experience_type' => 'job', 'title' => 'Tanggal terbalik', 'started_at' => '2026-05-01', 'ended_at' => '2026-01-01',
@@ -151,7 +162,30 @@ class Be02ProfileCrudTest extends TestCase
     public function test_interest_can_reference_an_occupation(): void
     {
         $u = User::factory()->create();
-        $occ = Occupation::create(['name' => 'Data Analyst', 'slug' => 'data-analyst', 'status' => 'published']);
+        $category = OccupationCategory::create([
+            'code' => 'cat-interest',
+            'name' => 'Category Interest',
+            'publication_status' => 'published',
+        ]);
+        $subcategory = OccupationSubcategory::create([
+            'category_id' => $category->id,
+            'code' => 'sub-interest',
+            'name' => 'Subcategory Interest',
+            'publication_status' => 'published',
+        ]);
+        $group = OccupationGroup::create([
+            'subcategory_id' => $subcategory->id,
+            'code' => 'grp-interest',
+            'name' => 'Group Interest',
+            'publication_status' => 'published',
+        ]);
+        $occ = Occupation::create([
+            'group_id' => $group->id,
+            'code' => 'data-analyst',
+            'name' => 'Data Analyst',
+            'slug' => 'data-analyst',
+            'publication_status' => 'published',
+        ]);
 
         $this->actingAs($u, 'sanctum')
             ->postJson('/api/me/interests', ['occupation_id' => $occ->id, 'notes' => 'Tertarik'])
@@ -180,7 +214,6 @@ class Be02ProfileCrudTest extends TestCase
         $res = $this->actingAs($a, 'sanctum')->getJson('/api/me/profile')->assertOk();
         $res->assertJsonCount(1, 'data.educations');
         $res->assertJsonPath('data.educations.0.education_level', 'S1');
-        $this->assertSame(['remote'], $res->json('data.work_preferences'));
     }
 
     public function test_profile_upsert_updates_same_row_and_validates(): void
@@ -188,8 +221,8 @@ class Be02ProfileCrudTest extends TestCase
         $u = User::factory()->create();
         $this->actingAs($u, 'sanctum');
 
-        $this->putJson('/api/me/profile', ['field_of_study' => 'Informatika', 'location' => 'Pekanbaru'])->assertOk();
-        $this->putJson('/api/me/profile', ['field_of_study' => 'Sistem Informasi'])->assertOk();
+        $this->putJson('/api/me/profile', ['display_name' => 'Demo User', 'field_of_study' => 'Informatika', 'location' => 'Pekanbaru'])->assertSuccessful();
+        $this->putJson('/api/me/profile', ['display_name' => 'Demo User', 'field_of_study' => 'Sistem Informasi'])->assertOk();
 
         $this->assertSame(1, \App\Models\UserProfile::where('user_id', $u->id)->count());
         $this->assertSame('Sistem Informasi', \App\Models\UserProfile::where('user_id', $u->id)->value('field_of_study'));

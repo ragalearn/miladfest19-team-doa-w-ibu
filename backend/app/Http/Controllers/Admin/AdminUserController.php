@@ -138,7 +138,8 @@ class AdminUserController extends Controller
 
         $targetUser = DB::transaction(function () use ($request, $targetUser, $actor, $newRole, $id) {
             $oldValues = $targetUser->getAttributes();
-            $targetUser->update(['role' => $newRole]);
+            $targetUser->role = $newRole;
+            $targetUser->save();
 
             $this->auditLogger->log(
                 'update_role',
@@ -207,11 +208,10 @@ class AdminUserController extends Controller
             $oldValues = $targetUser->getAttributes();
 
             if ($newStatus === 'disabled') {
-                $targetUser->update([
-                    'status' => 'disabled',
-                    'disabled_at' => now(),
-                    'disabled_reason' => $request->input('disabled_reason'),
-                ]);
+                $targetUser->status = 'disabled';
+                $targetUser->disabled_at = now();
+                $targetUser->disabled_reason = $request->input('disabled_reason');
+                $targetUser->save();
 
                 $newValues = [
                     'status' => 'disabled',
@@ -219,11 +219,10 @@ class AdminUserController extends Controller
                     'disabled_reason' => $request->input('disabled_reason'),
                 ];
             } else {
-                $targetUser->update([
-                    'status' => 'active',
-                    'disabled_at' => null,
-                    'disabled_reason' => null,
-                ]);
+                $targetUser->status = 'active';
+                $targetUser->disabled_at = null;
+                $targetUser->disabled_reason = null;
+                $targetUser->save();
 
                 $newValues = [
                     'status' => 'active',

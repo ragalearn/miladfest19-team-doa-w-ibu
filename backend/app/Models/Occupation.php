@@ -24,6 +24,16 @@ class Occupation extends Model
         return $this->hasMany(OccupationSkill::class, 'occupation_id');
     }
 
+    public function occupationEducations(): HasMany
+    {
+        return $this->hasMany(OccupationEducation::class, 'occupation_id');
+    }
+
+    public function occupationWorkplaces(): HasMany
+    {
+        return $this->hasMany(OccupationWorkplace::class, 'occupation_id');
+    }
+
     public function skills(): BelongsToMany
     {
         return $this->belongsToMany(Skill::class, 'occupation_skills', 'occupation_id', 'skill_id')

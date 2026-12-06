@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\CareerMatchingResult;
 use App\Models\CareerMatchingRun;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\OccupationSkill;
 use App\Models\Skill;
 use App\Models\SkillGapResult;
@@ -24,7 +27,30 @@ class Be02DomainTest extends TestCase
         foreach (['s1', 's2', 's3', 's4'] as $k) {
             $s[$k] = Skill::create(['name' => strtoupper($k), 'code' => $k]);
         }
-        $occ = Occupation::create(['name' => 'Backend Developer', 'slug' => 'backend-dev', 'status' => 'published']);
+        $category = OccupationCategory::create([
+            'code' => 'cat-domain',
+            'name' => 'Category Domain',
+            'publication_status' => 'published',
+        ]);
+        $subcategory = OccupationSubcategory::create([
+            'category_id' => $category->id,
+            'code' => 'sub-domain',
+            'name' => 'Subcategory Domain',
+            'publication_status' => 'published',
+        ]);
+        $group = OccupationGroup::create([
+            'subcategory_id' => $subcategory->id,
+            'code' => 'grp-domain',
+            'name' => 'Group Domain',
+            'publication_status' => 'published',
+        ]);
+        $occ = Occupation::create([
+            'group_id' => $group->id,
+            'code' => 'backend-dev',
+            'name' => 'Backend Developer',
+            'slug' => 'backend-dev',
+            'publication_status' => 'published',
+        ]);
         OccupationSkill::create(['occupation_id' => $occ->id, 'skill_id' => $s['s1']->id, 'requirement_type' => 'required', 'target_level' => 4]);
         OccupationSkill::create(['occupation_id' => $occ->id, 'skill_id' => $s['s2']->id, 'requirement_type' => 'required', 'target_level' => 3]);
         OccupationSkill::create(['occupation_id' => $occ->id, 'skill_id' => $s['s4']->id, 'requirement_type' => 'required', 'target_level' => 4]);

@@ -42,7 +42,7 @@ class Be02OwnershipTest extends TestCase
     public function test_profile_upsert_and_empty_readiness(): void
     {
         $u = User::factory()->create();
-        $this->actingAs($u, 'sanctum')->putJson('/api/me/profile', ['field_of_study' => 'Informatika'])->assertOk();
+        $this->actingAs($u, 'sanctum')->putJson('/api/me/profile', ['display_name' => 'Demo User', 'field_of_study' => 'Informatika'])->assertSuccessful();
         $this->getJson('/api/me/readiness')->assertOk()->assertJsonPath('data.ready_for_matching', false);
     }
 }

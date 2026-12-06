@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['experience_type', 'title', 'description', 'started_at', 'ended_at'])]
+#[Fillable(['user_id', 'experience_type', 'title', 'description', 'started_at', 'ended_at'])]
 class UserExperience extends Model
 {
     use HasFactory;

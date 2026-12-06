@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\EducationProgram;
+use App\Models\Industry;
 use App\Models\Occupation;
 use App\Models\OccupationCategory;
 use App\Models\OccupationGroup;
 use App\Models\OccupationSubcategory;
+use App\Models\WorkplaceType;
 use App\Modules\Shared\Http\Responses\ApiResponse;
 use App\Modules\Shared\Services\AuditLogger;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +26,9 @@ class AdminReviewController extends Controller
         'occupation_subcategory' => OccupationSubcategory::class,
         'occupation_group' => OccupationGroup::class,
         'occupation' => Occupation::class,
+        'education_program' => EducationProgram::class,
+        'industry' => Industry::class,
+        'workplace_type' => WorkplaceType::class,
     ];
 
     private const VALID_STATUSES = ['draft', '', 'review', 'approved', 'published', 'archived'];
@@ -228,10 +234,10 @@ class AdminReviewController extends Controller
             );
         }
 
-        if ($entity->publication_status !== 'approved') {
+        if (! in_array($entity->publication_status, ['review', 'approved'], true)) {
             return ApiResponse::error(
-                'Hanya konten dengan status approved yang dapat dipublikasikan.',
-                ['publication_status' => ['Hanya konten dengan status approved yang dapat dipublikasikan.']],
+                'Hanya konten dengan status review atau approved yang dapat dipublikasikan.',
+                ['publication_status' => ['Konten harus melalui tahap review sebelum dipublikasikan.']],
                 422
             );
         }
@@ -266,6 +272,17 @@ class AdminReviewController extends Controller
                 return ApiResponse::error(
                     'Profesi tidak dapat dipublikasikan karena grup induk belum dipublikasikan.',
                     ['publication_status' => ['Grup induk belum dipublikasikan.']],
+                    422
+                );
+            }
+        }
+
+        if ($entity instanceof WorkplaceType) {
+            $industry = $entity->industry;
+            if (! $industry || $industry->publication_status !== 'published') {
+                return ApiResponse::error(
+                    'Tipe tempat kerja tidak dapat dipublikasikan karena industri induk belum dipublikasikan.',
+                    ['publication_status' => ['Industri induk belum dipublikasikan.']],
                     422
                 );
             }
@@ -423,6 +440,19 @@ class AdminReviewController extends Controller
             }
         }
 
+        if ($entity instanceof Industry) {
+            $publishedWorkplaceTypes = WorkplaceType::where('industry_id', $entity->id)
+                ->where('publication_status', 'published')
+                ->count();
+            if ($publishedWorkplaceTypes > 0) {
+                return ApiResponse::error(
+                    'Industri tidak dapat diarsipkan karena masih memiliki tipe tempat kerja yang dipublikasikan.',
+                    ['publication_status' => ['Masih ada tipe tempat kerja yang dipublikasikan.']],
+                    409
+                );
+            }
+        }
+
         $entity = DB::transaction(function () use ($request, $entity, $id, $entityType) {
             $oldValues = $entity->getAttributes();
             $entity->update(['publication_status' => 'archived']);
@@ -444,5 +474,42 @@ class AdminReviewController extends Controller
             $entity,
             'Konten berhasil diarsipkan'
         );
+    }
+
+    // ---------- Alias untuk path yang lebih sederhana (frontend kompatibel) ----------
+
+    public function approveCategory(Request $request, int $id)
+    {
+        return $this->approve($request, 'occupation_category', $id);
+    }
+
+    public function rejectCategory(Request $request, int $id)
+    {
+        return $this->reject($request, 'occupation_category', $id);
+    }
+
+    public function archiveCategory(Request $request, int $id)
+    {
+        return $this->archive($request, 'occupation_category', $id);
+    }
+
+    public function archiveOccupation(Request $request, int $id)
+    {
+        return $this->archive($request, 'occupation', $id);
+    }
+
+    public function archiveEducationProgram(Request $request, int $id)
+    {
+        return $this->archive($request, 'education_program', $id);
+    }
+
+    public function archiveIndustry(Request $request, int $id)
+    {
+        return $this->archive($request, 'industry', $id);
+    }
+
+    public function archiveWorkplaceType(Request $request, int $id)
+    {
+        return $this->archive($request, 'workplace_type', $id);
     }
 }

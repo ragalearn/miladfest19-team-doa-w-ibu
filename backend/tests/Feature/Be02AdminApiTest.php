@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\CareerRoadmap;
 use App\Models\LearningResource;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\RoadmapProgress;
 use App\Models\RoadmapStage;
 use App\Models\Skill;
@@ -44,7 +47,31 @@ class Be02AdminApiTest extends TestCase
 
     private function occ(): Occupation
     {
-        return Occupation::create(['name' => 'Backend Dev', 'slug' => 'backend-dev', 'status' => 'published']);
+        $category = OccupationCategory::create([
+            'code' => 'cat-admin',
+            'name' => 'Category Admin',
+            'publication_status' => 'published',
+        ]);
+        $subcategory = OccupationSubcategory::create([
+            'category_id' => $category->id,
+            'code' => 'sub-admin',
+            'name' => 'Subcategory Admin',
+            'publication_status' => 'published',
+        ]);
+        $group = OccupationGroup::create([
+            'subcategory_id' => $subcategory->id,
+            'code' => 'grp-admin',
+            'name' => 'Group Admin',
+            'publication_status' => 'published',
+        ]);
+
+        return Occupation::create([
+            'group_id' => $group->id,
+            'code' => 'backend-dev',
+            'slug' => 'backend-dev',
+            'name' => 'Backend Dev',
+            'publication_status' => 'published',
+        ]);
     }
 
     // ---------- Akses ----------

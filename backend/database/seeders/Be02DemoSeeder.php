@@ -5,7 +5,10 @@ namespace Database\Seeders;
 use App\Models\CareerRoadmap;
 use App\Models\LearningResource;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
 use App\Models\OccupationSkill;
+use App\Models\OccupationSubcategory;
 use App\Models\RoadmapStage;
 use App\Models\Skill;
 use App\Models\SkillDevelopmentGuide;
@@ -49,7 +52,21 @@ class Be02DemoSeeder extends Seeder
                 $skills[$code] = Skill::updateOrCreate(['code' => $code], ['name' => $name]);
             }
 
+            $demoCategory = OccupationCategory::updateOrCreate(
+                ['code' => 'demo-category'],
+                ['name' => '[DEMO] Category', 'publication_status' => 'published']
+            );
+            $demoSubcategory = OccupationSubcategory::updateOrCreate(
+                ['code' => 'demo-subcategory'],
+                ['category_id' => $demoCategory->id, 'name' => '[DEMO] Subcategory', 'publication_status' => 'published']
+            );
+            $demoGroup = OccupationGroup::updateOrCreate(
+                ['code' => 'demo-group'],
+                ['subcategory_id' => $demoSubcategory->id, 'name' => '[DEMO] Group', 'publication_status' => 'published']
+            );
+
             $occ = Occupation::updateOrCreate(['slug' => 'demo-backend-developer'], [
+                'group_id' => $demoGroup->id,
                 'code' => 'demo-backend-developer',
                 'name' => '[DEMO] Backend Developer',
                 'summary' => 'Profesi contoh untuk pengujian BE-02.',

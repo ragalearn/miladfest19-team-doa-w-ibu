@@ -189,6 +189,50 @@ class ProfileApiTest extends TestCase
     }
 
     /**
+     * Status tidak berubah melalui endpoint profil (hanya admin lewat /api/admin/users/{id}/status).
+     */
+    public function test_status_unchanged_via_profile(): void
+    {
+        $user = User::factory()->create([
+            'status' => 'active',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->putJson('/api/me/profile', [
+            'display_name' => 'Updated',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'status' => 'active',
+        ]);
+    }
+
+    /**
+     * disabled_at dan disabled_reason tidak dapat diubah melalui endpoint profil.
+     */
+    public function test_disabled_fields_unchanged_via_profile(): void
+    {
+        $user = User::factory()->create([
+            'disabled_at' => null,
+            'disabled_reason' => null,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->putJson('/api/me/profile', [
+            'display_name' => 'Updated',
+            'disabled_at' => '2026-12-05 10:00:00',
+            'disabled_reason' => 'coba ubah',
+        ])->assertStatus(422);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'disabled_at' => null,
+            'disabled_reason' => null,
+        ]);
+    }
+
+    /**
      * Field nullable dapat disimpan sebagai null.
      */
     public function test_nullable_fields_can_be_null(): void

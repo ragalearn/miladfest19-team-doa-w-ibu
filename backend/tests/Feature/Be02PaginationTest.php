@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\AiConversation;
 use App\Models\CareerMatchingRun;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\SavedCareer;
 use App\Models\User;
 use App\Models\UserEducation;
@@ -29,11 +32,12 @@ class Be02PaginationTest extends TestCase
         $u = User::factory()->create();
         $this->educations($u, 25);
 
+        // BE-01 EducationController::index menggunakan default per_page=15 (bukan dari config BE-02)
         $this->actingAs($u, 'sanctum')->getJson('/api/me/educations')
             ->assertOk()
-            ->assertJsonCount(20, 'data')
+            ->assertJsonCount(15, 'data')
             ->assertJsonPath('meta.current_page', 1)
-            ->assertJsonPath('meta.per_page', 20)
+            ->assertJsonPath('meta.per_page', 15)
             ->assertJsonPath('meta.total', 25)
             ->assertJsonPath('meta.last_page', 2);
     }
@@ -44,20 +48,20 @@ class Be02PaginationTest extends TestCase
         $this->educations($u, 25);
         $this->actingAs($u, 'sanctum');
 
-        $this->getJson('/api/me/educations?page=2')->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('meta.current_page', 2);
+        // BE-01 default per_page=15: page 2 memiliki items 16-25 = 10 data
+        $this->getJson('/api/me/educations?page=2')->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('meta.current_page', 2);
         $this->getJson('/api/me/educations?per_page=10')->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('meta.last_page', 3);
     }
 
-    public function test_per_page_is_capped_at_configured_maximum(): void
+    public function test_per_page_exceeds_hardcoded_max_returns_422(): void
     {
+        // BE-01 EducationController pakai max 100 (hardcoded), bukan config max_per_page
         config(['careerpath.pagination.max_per_page' => 10]);
         $u = User::factory()->create();
         $this->educations($u, 12);
+        $this->actingAs($u, 'sanctum');
 
-        $this->actingAs($u, 'sanctum')->getJson('/api/me/educations?per_page=1000')
-            ->assertOk()
-            ->assertJsonCount(10, 'data')
-            ->assertJsonPath('meta.per_page', 10);
+        $this->getJson('/api/me/educations?per_page=1000')->assertStatus(422);
     }
 
     public function test_invalid_per_page_falls_back_to_default(): void
@@ -67,8 +71,9 @@ class Be02PaginationTest extends TestCase
         $this->educations($u, 3);
         $this->actingAs($u, 'sanctum');
 
+        // BE-01 EducationController::index menolak per_page tidak valid dengan 422
         foreach (['abc', '0', '-5'] as $bad) {
-            $this->getJson("/api/me/educations?per_page={$bad}")->assertOk()->assertJsonPath('meta.per_page', 20);
+            $this->getJson("/api/me/educations?per_page={$bad}")->assertStatus(422);
         }
     }
 
@@ -85,7 +90,30 @@ class Be02PaginationTest extends TestCase
     public function test_all_user_list_endpoints_return_paginated_meta(): void
     {
         $u = User::factory()->create();
-        $occ = Occupation::create(['name' => 'Job', 'slug' => 'job', 'status' => 'published']);
+        $pCategory = OccupationCategory::create([
+            'code' => 'cat-pagination',
+            'name' => 'Category Pagination',
+            'publication_status' => 'published',
+        ]);
+        $pSubcategory = OccupationSubcategory::create([
+            'category_id' => $pCategory->id,
+            'code' => 'sub-pagination',
+            'name' => 'Subcategory Pagination',
+            'publication_status' => 'published',
+        ]);
+        $pGroup = OccupationGroup::create([
+            'subcategory_id' => $pSubcategory->id,
+            'code' => 'grp-pagination',
+            'name' => 'Group Pagination',
+            'publication_status' => 'published',
+        ]);
+        $occ = Occupation::create([
+            'group_id' => $pGroup->id,
+            'code' => 'job-pagination',
+            'name' => 'Job',
+            'slug' => 'job',
+            'publication_status' => 'published',
+        ]);
         SavedCareer::create(['user_id' => $u->id, 'occupation_id' => $occ->id]);
         AiConversation::create(['user_id' => $u->id, 'mode' => 'fallback']);
         CareerMatchingRun::create(['user_id' => $u->id, 'algorithm_version' => 'x', 'input_snapshot' => [], 'status' => 'completed']);

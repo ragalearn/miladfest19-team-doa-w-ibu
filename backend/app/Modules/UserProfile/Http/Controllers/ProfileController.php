@@ -104,7 +104,29 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $data = $user->experiences->map(function ($experience) {
+        $perPage = $request->query('per_page', 20);
+        if (! filter_var($perPage, FILTER_VALIDATE_INT) || $perPage < 1 || $perPage > 100) {
+            return ApiResponse::error(
+                'per_page harus antara 1 dan 100.',
+                [],
+                422
+            );
+        }
+
+        $page = $request->query('page', 1);
+        if (! filter_var($page, FILTER_VALIDATE_INT) || $page < 1) {
+            return ApiResponse::error(
+                'Halaman minimal 1.',
+                [],
+                422
+            );
+        }
+
+        $paginator = $user->experiences()
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $data = collect($paginator->items())->map(function ($experience) {
             return [
                 'id' => $experience->id,
                 'experience_type' => $experience->experience_type,
@@ -119,7 +141,13 @@ class ProfileController extends Controller
 
         return ApiResponse::success(
             $data,
-            'Data pengalaman berhasil diambil.'
+            'Data pengalaman berhasil diambil.',
+            [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+            ]
         );
     }
 

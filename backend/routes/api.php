@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminDataSourceController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -7,10 +8,17 @@ use App\Http\Controllers\Admin\AdminOccupationController;
 use App\Http\Controllers\Admin\AdminOccupationSkillController;
 use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\Admin\AdminAuditLogController;
+use App\Http\Controllers\Admin\AdminImportController;
 use App\Http\Controllers\Admin\AdminSkillController;
 use App\Http\Controllers\Admin\AdminSubcategoryController;
+use App\Http\Controllers\Admin\AdminEducationProgramController;
+use App\Http\Controllers\Admin\AdminIndustryController;
+use App\Http\Controllers\Admin\AdminOccupationEducationController;
+use App\Http\Controllers\Admin\AdminOccupationWorkplaceController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminWorkplaceTypeController;
 use App\Http\Controllers\PublicCategoryController;
+use App\Http\Controllers\PublicOccupationController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Shared\Http\Responses\ApiResponse;
 use App\Modules\UserProfile\Http\Controllers\EducationController;
@@ -55,6 +63,19 @@ Route::post('/auth/login', [
 
 // Public Routes (no authentication required)
 Route::get('/public/categories', [PublicCategoryController::class, 'index'])->name('categories.public.index');
+Route::get('/public/categories/{category}/children', [PublicCategoryController::class, 'children'])->name('categories.public.children');
+Route::get('/public/subcategories/{subcategory}/groups', [PublicCategoryController::class, 'groups'])->name('subcategories.public.groups');
+Route::get('/public/occupations', [PublicOccupationController::class, 'index'])->name('occupations.public.index');
+Route::get('/public/occupations/{slug}', [PublicOccupationController::class, 'showBySlug'])->name('occupations.public.show');
+
+// Supporting master-data reads used by U11/U12. These are public and only
+// expose rows whose occupation and master relations are Published.
+Route::get('/occupations/{occupationId}/education-paths', [PublicOccupationController::class, 'educationPaths'])
+    ->whereNumber('occupationId')
+    ->name('occupations.education-paths');
+Route::get('/occupations/{occupationId}/workplaces', [PublicOccupationController::class, 'workplaces'])
+    ->whereNumber('occupationId')
+    ->name('occupations.workplaces');
 
 // Authenticated Routes
 Route::middleware([
@@ -101,6 +122,7 @@ Route::middleware([
     Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('admin.categories.show');
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('admin.categories.store');
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
+    Route::post('/categories/{category}/archive', [AdminReviewController::class, 'archiveCategory'])->name('admin.categories.archive');
 
     // Subcategories
     Route::get('/subcategories', [AdminSubcategoryController::class, 'index'])->name('admin.subcategories.index');
@@ -119,6 +141,7 @@ Route::middleware([
     Route::get('/occupations/{occupation}', [AdminOccupationController::class, 'show'])->name('admin.occupations.show');
     Route::post('/occupations', [AdminOccupationController::class, 'store'])->name('admin.occupations.store');
     Route::put('/occupations/{occupation}', [AdminOccupationController::class, 'update'])->name('admin.occupations.update');
+    Route::post('/occupations/{occupation}/archive', [AdminReviewController::class, 'archiveOccupation'])->name('admin.occupations.archive');
 
     // Skills
     Route::get('/skills', [AdminSkillController::class, 'index'])->name('admin.skills.index');
@@ -134,19 +157,98 @@ Route::middleware([
     Route::put('/occupation-skills/{occupationSkill}', [AdminOccupationSkillController::class, 'update'])->name('admin.occupation-skills.update');
     Route::delete('/occupation-skills/{occupationSkill}', [AdminOccupationSkillController::class, 'destroy'])->name('admin.occupation-skills.destroy');
 
+    // Education Programs (A07) - legacy alias
+    Route::get('/education-programs', [AdminEducationProgramController::class, 'index'])->name('admin.master-data.education-programs.index');
+    Route::get('/education-programs/{educationProgram}', [AdminEducationProgramController::class, 'show'])->name('admin.master-data.education-programs.show');
+    Route::post('/education-programs', [AdminEducationProgramController::class, 'store'])->name('admin.master-data.education-programs.store');
+    Route::put('/education-programs/{educationProgram}', [AdminEducationProgramController::class, 'update'])->name('admin.master-data.education-programs.update');
+    Route::post('/education-programs/{educationProgram}/archive', [AdminReviewController::class, 'archiveEducationProgram'])->name('admin.master-data.education-programs.archive');
+
+    // Occupation-Educations (A07) - no canonical DOC-04 endpoint; managed as a relation
+    Route::get('/occupation-educations', [AdminOccupationEducationController::class, 'index'])->name('admin.master-data.occupation-educations.index');
+    Route::get('/occupation-educations/{occupationEducation}', [AdminOccupationEducationController::class, 'show'])->name('admin.master-data.occupation-educations.show');
+    Route::post('/occupation-educations', [AdminOccupationEducationController::class, 'store'])->name('admin.master-data.occupation-educations.store');
+    Route::put('/occupation-educations/{occupationEducation}', [AdminOccupationEducationController::class, 'update'])->name('admin.master-data.occupation-educations.update');
+    Route::delete('/occupation-educations/{occupationEducation}', [AdminOccupationEducationController::class, 'destroy'])->name('admin.master-data.occupation-educations.destroy');
+
+    // Industries (A08) - legacy alias
+    Route::get('/industries', [AdminIndustryController::class, 'index'])->name('admin.master-data.industries.index');
+    Route::get('/industries/{industry}', [AdminIndustryController::class, 'show'])->name('admin.master-data.industries.show');
+    Route::post('/industries', [AdminIndustryController::class, 'store'])->name('admin.master-data.industries.store');
+    Route::put('/industries/{industry}', [AdminIndustryController::class, 'update'])->name('admin.master-data.industries.update');
+    Route::post('/industries/{industry}/archive', [AdminReviewController::class, 'archiveIndustry'])->name('admin.master-data.industries.archive');
+
+    // Workplace Types (A08) - legacy alias
+    Route::get('/workplace-types', [AdminWorkplaceTypeController::class, 'index'])->name('admin.master-data.workplace-types.index');
+    Route::get('/workplace-types/{workplaceType}', [AdminWorkplaceTypeController::class, 'show'])->name('admin.master-data.workplace-types.show');
+    Route::post('/workplace-types', [AdminWorkplaceTypeController::class, 'store'])->name('admin.master-data.workplace-types.store');
+    Route::put('/workplace-types/{workplaceType}', [AdminWorkplaceTypeController::class, 'update'])->name('admin.master-data.workplace-types.update');
+    Route::post('/workplace-types/{workplaceType}/archive', [AdminReviewController::class, 'archiveWorkplaceType'])->name('admin.master-data.workplace-types.archive');
+
+    // Occupation-Workplaces (A09) - legacy alias
+    Route::get('/occupation-workplaces', [AdminOccupationWorkplaceController::class, 'index'])->name('admin.master-data.occupation-workplaces.index');
+    Route::get('/occupation-workplaces/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'show'])->name('admin.master-data.occupation-workplaces.show');
+    Route::post('/occupation-workplaces', [AdminOccupationWorkplaceController::class, 'store'])->name('admin.master-data.occupation-workplaces.store');
+    Route::put('/occupation-workplaces/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'update'])->name('admin.master-data.occupation-workplaces.update');
+    Route::delete('/occupation-workplaces/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'destroy'])->name('admin.master-data.occupation-workplaces.destroy');
+
+});
+
+// A07-A09 canonical Admin routes (DOC-04)
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin')->group(function () {
+
+    // Education Programs (A07)
+    Route::get('/education-programs', [AdminEducationProgramController::class, 'index'])->name('admin.education-programs.index');
+    Route::get('/education-programs/{educationProgram}', [AdminEducationProgramController::class, 'show'])->name('admin.education-programs.show');
+    Route::post('/education-programs', [AdminEducationProgramController::class, 'store'])->name('admin.education-programs.store');
+    Route::put('/education-programs/{educationProgram}', [AdminEducationProgramController::class, 'update'])->name('admin.education-programs.update');
+    Route::post('/education-programs/{educationProgram}/archive', [AdminReviewController::class, 'archiveEducationProgram'])->name('admin.education-programs.archive');
+
+    // Industries (A08)
+    Route::get('/industries', [AdminIndustryController::class, 'index'])->name('admin.industries.index');
+    Route::get('/industries/{industry}', [AdminIndustryController::class, 'show'])->name('admin.industries.show');
+    Route::post('/industries', [AdminIndustryController::class, 'store'])->name('admin.industries.store');
+    Route::put('/industries/{industry}', [AdminIndustryController::class, 'update'])->name('admin.industries.update');
+    Route::post('/industries/{industry}/archive', [AdminReviewController::class, 'archiveIndustry'])->name('admin.industries.archive');
+
+    // Workplace Types (A08)
+    Route::get('/workplace-types', [AdminWorkplaceTypeController::class, 'index'])->name('admin.workplace-types.index');
+    Route::get('/workplace-types/{workplaceType}', [AdminWorkplaceTypeController::class, 'show'])->name('admin.workplace-types.show');
+    Route::post('/workplace-types', [AdminWorkplaceTypeController::class, 'store'])->name('admin.workplace-types.store');
+    Route::put('/workplace-types/{workplaceType}', [AdminWorkplaceTypeController::class, 'update'])->name('admin.workplace-types.update');
+    Route::post('/workplace-types/{workplaceType}/archive', [AdminReviewController::class, 'archiveWorkplaceType'])->name('admin.workplace-types.archive');
+
+    // Occupation-Workplace mappings (A09)
+    Route::get('/occupation-workplace-mappings', [AdminOccupationWorkplaceController::class, 'index'])->name('admin.occupation-workplace-mappings.index');
+    Route::get('/occupation-workplace-mappings/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'show'])->name('admin.occupation-workplace-mappings.show');
+    Route::post('/occupation-workplace-mappings', [AdminOccupationWorkplaceController::class, 'store'])->name('admin.occupation-workplace-mappings.store');
+    Route::put('/occupation-workplace-mappings/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'update'])->name('admin.occupation-workplace-mappings.update');
+    Route::delete('/occupation-workplace-mappings/{occupationWorkplace}', [AdminOccupationWorkplaceController::class, 'destroy'])->name('admin.occupation-workplace-mappings.destroy');
+
 });
 
 // BE-02 Career Intelligence routes (unique endpoints; BE-01 owns profile/education/experience)
 Route::middleware('auth:sanctum')->group(function () {
     // Profile extensions
     Route::get('me/readiness', [Be02ProfileController::class, 'readiness']);
+    Route::post('readiness/analyses', [Be02ProfileController::class, 'storeReadinessAnalysis']);
+    Route::get('me/skills', [Be02ProfileController::class, 'getSkills']);
+    Route::post('me/skills', [Be02ProfileController::class, 'storeSkill']);
     Route::put('me/skills', [Be02ProfileController::class, 'syncSkills']);
+    Route::put('me/skills/{id}', [Be02ProfileController::class, 'updateSkill'])->whereNumber('id');
     Route::delete('me/skills/{skillId}', [Be02ProfileController::class, 'deleteSkill'])->whereNumber('skillId');
     Route::put('me/work-preferences', [Be02ProfileController::class, 'syncPreferences']);
     Route::get('me/{resource}', [Be02ProfileController::class, 'index'])->where('resource', 'interests');
     Route::post('me/{resource}', [Be02ProfileController::class, 'store'])->where('resource', 'interests');
     Route::put('me/{resource}/{id}', [Be02ProfileController::class, 'update'])->where('resource', 'interests')->whereNumber('id');
     Route::delete('me/{resource}/{id}', [Be02ProfileController::class, 'destroy'])->where('resource', 'interests')->whereNumber('id');
+
+    // Analysis history
+    Route::get('me/analysis-history', [Be02ProfileController::class, 'analysisHistory']);
+    Route::get('me/analysis-history/{id}', [Be02ProfileController::class, 'analysisSnapshot'])->where('id', '.+');
 
     // Eksplorasi, matching, skill gap
     Route::post('exploration-sessions', [ExplorationController::class, 'store']);
@@ -202,6 +304,14 @@ Route::middleware(['auth:sanctum', Be02AdminOnly::class])->prefix('admin')->grou
     Route::delete('roadmaps/{id}/stages/{stageId}', [AdminRoadmapController::class, 'destroyStage'])->whereNumber(['id', 'stageId']);
 });
 
+// A01 — Admin Dashboard
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/dashboard')->group(function () {
+    Route::get('/', [AdminDashboardController::class, '__invoke'])->name('admin.dashboard');
+});
+
 // A13 — Data Sources & Verification
 Route::middleware([
     'auth:sanctum',
@@ -220,12 +330,17 @@ Route::middleware([
     'auth:sanctum',
     'role:admin',
 ])->prefix('/admin/review')->group(function () {
-    Route::get('/pending', [AdminReviewController::class, 'pending'])->name('admin.review.pending');
+    Route::get('/', [AdminReviewController::class, 'pending'])->name('admin.review.pending');
+    Route::get('/pending', [AdminReviewController::class, 'pending'])->name('admin.review.pending.list');
     Route::post('/{entityType}/{id}/submit', [AdminReviewController::class, 'submit'])->name('admin.review.submit');
     Route::post('/{entityType}/{id}/approve', [AdminReviewController::class, 'approve'])->name('admin.review.approve');
     Route::post('/{entityType}/{id}/publish', [AdminReviewController::class, 'publish'])->name('admin.review.publish');
     Route::post('/{entityType}/{id}/reject', [AdminReviewController::class, 'reject'])->name('admin.review.reject');
     Route::post('/{entityType}/{id}/archive', [AdminReviewController::class, 'archive'])->name('admin.review.archive');
+
+    // Alias untuk kompatibilitas frontend (entityType default = occupation_category)
+    Route::post('/{id}/approve', [AdminReviewController::class, 'approveCategory'])->where('id', '[0-9]+');
+    Route::post('/{id}/archive', [AdminReviewController::class, 'archiveCategory'])->where('id', '[0-9]+');
 });
 
 // A15 — User Management
@@ -245,4 +360,19 @@ Route::middleware([
     'role:admin',
 ])->prefix('/admin/audit-logs')->group(function () {
     Route::get('/', [AdminAuditLogController::class, 'index'])->name('admin.audit-logs.index');
+});
+
+// A17–A20 — Excel Import
+Route::middleware([
+    'auth:sanctum',
+    'role:admin',
+])->prefix('/admin/imports')->group(function () {
+    Route::get('/template', [AdminImportController::class, 'template'])->name('admin.imports.template');
+    Route::post('/', [AdminImportController::class, 'upload'])->name('admin.imports.upload');
+    Route::get('/', [AdminImportController::class, 'history'])->name('admin.imports.history');
+    Route::get('/{batchId}', [AdminImportController::class, 'detail'])->name('admin.imports.detail');
+    Route::post('/{batchId}/validate', [AdminImportController::class, 'validate'])->name('admin.imports.validate');
+    Route::get('/{batchId}/preview', [AdminImportController::class, 'preview'])->name('admin.imports.preview');
+    Route::post('/{batchId}/commit', [AdminImportController::class, 'commit'])->name('admin.imports.commit');
+    Route::get('/{batchId}/error-report', [AdminImportController::class, 'errorReport'])->name('admin.imports.error-report');
 });

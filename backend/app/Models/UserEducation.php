@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['education_level', 'program_name', 'institution', 'qualification'])]
+#[Fillable(['user_id', 'education_level', 'program_name', 'institution', 'qualification'])]
 class UserEducation extends Model
 {
     use HasFactory;

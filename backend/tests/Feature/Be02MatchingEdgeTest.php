@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\CareerMatchingResult;
 use App\Models\CareerMatchingRun;
 use App\Models\Occupation;
+use App\Models\OccupationCategory;
+use App\Models\OccupationGroup;
+use App\Models\OccupationSubcategory;
 use App\Models\OccupationSkill;
 use App\Models\Skill;
 use App\Models\User;
@@ -20,9 +23,12 @@ class Be02MatchingEdgeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected ?OccupationGroup $group = null;
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->group = null;
         config([
             'careerpath.matching.min_known_skills' => 3,
             'careerpath.matching.weights' => ['skill' => 0.8, 'interest' => 0.2],
@@ -47,7 +53,33 @@ class Be02MatchingEdgeTest extends TestCase
 
     private function occ(string $name, string $status = 'published'): Occupation
     {
-        return Occupation::create(['name' => $name, 'slug' => str($name)->slug()->toString(), 'status' => $status]);
+        if ($this->group === null) {
+            $category = OccupationCategory::create([
+                'code' => 'cat-edge',
+                'name' => 'Category Edge',
+                'publication_status' => 'published',
+            ]);
+            $subcategory = OccupationSubcategory::create([
+                'category_id' => $category->id,
+                'code' => 'sub-edge',
+                'name' => 'Subcategory Edge',
+                'publication_status' => 'published',
+            ]);
+            $this->group = OccupationGroup::create([
+                'subcategory_id' => $subcategory->id,
+                'code' => 'grp-edge',
+                'name' => 'Group Edge',
+                'publication_status' => 'published',
+            ]);
+        }
+
+        return Occupation::create([
+            'group_id' => $this->group->id,
+            'code' => str($name)->slug()->toString(),
+            'name' => $name,
+            'slug' => str($name)->slug()->toString(),
+            'publication_status' => $status,
+        ]);
     }
 
     private function req(Occupation $o, Skill $s, int $target, string $type = 'required'): void
