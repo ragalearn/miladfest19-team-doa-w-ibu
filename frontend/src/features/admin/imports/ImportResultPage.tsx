@@ -1,4 +1,4 @@
-﻿import { motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useToast } from '@/app/useToast'

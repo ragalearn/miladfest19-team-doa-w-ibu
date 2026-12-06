@@ -1,4 +1,4 @@
-﻿import { Bookmark, BookmarkCheck, ExternalLink, Info } from 'lucide-react'
+import { Bookmark, BookmarkCheck, ExternalLink, Info } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'

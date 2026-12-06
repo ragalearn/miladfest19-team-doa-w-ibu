@@ -1,4 +1,4 @@
-﻿import { Check, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'

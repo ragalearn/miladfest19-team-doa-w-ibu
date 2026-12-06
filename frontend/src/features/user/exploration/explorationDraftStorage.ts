@@ -1,4 +1,4 @@
-﻿import type { OpaqueId } from '@/types'
+import type { OpaqueId } from '@/types'
 
 const STORAGE_KEY = 'careerpath_fe02_exploration_draft_v1'
 

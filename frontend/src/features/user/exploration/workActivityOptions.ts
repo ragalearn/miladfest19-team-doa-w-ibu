@@ -1,4 +1,4 @@
-﻿export interface WorkActivityOption {
+export interface WorkActivityOption {
   /**
    * TODO(API-OD-03): Align exact preference key/label strings with BE-02
    * once POST /api/career-exploration/sessions payload enum is ratified.

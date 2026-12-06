@@ -1,4 +1,4 @@
-﻿import { Map } from 'lucide-react'
+import { Map } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'

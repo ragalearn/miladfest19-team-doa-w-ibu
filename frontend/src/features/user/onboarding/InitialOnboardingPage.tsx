@@ -1,4 +1,4 @@
-﻿import { motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiClientError, getFieldError, normalizeUnknownError, userApi } from '@/api'

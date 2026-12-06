@@ -1,4 +1,4 @@
-﻿import { FileSpreadsheet, Upload } from 'lucide-react'
+import { FileSpreadsheet, Upload } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'

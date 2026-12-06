@@ -1,4 +1,4 @@
-﻿import { NoticeBanner } from '@/components/ui'
+import { NoticeBanner } from '@/components/ui'
 
 export interface ApiIntegrationHoldBannerProps {
   frameCode: string

@@ -1,4 +1,4 @@
-﻿import { ArrowLeft, Building2, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Building2, ExternalLink } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'

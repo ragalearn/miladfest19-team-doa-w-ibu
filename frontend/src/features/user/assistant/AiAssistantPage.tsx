@@ -1,4 +1,4 @@
-﻿import { Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
